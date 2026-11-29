@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Camera, Mic, Image, Send, X, Trash2, Reply, AlertCircle, Loader2 } from 'lucide-react';
+import { Camera, Mic, Image, Send, X, Trash2, Reply, AlertCircle, Loader2, Plus } from 'lucide-react';
 import { AttachmentSheet } from './AttachmentSheet';
 import { Message } from '../../types';
 import { useChat } from '../../context/ChatContext';
@@ -33,6 +33,7 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const galleryInputRef = useRef<HTMLInputElement>(null);
+  const viewOnceInputRef = useRef<HTMLInputElement>(null);
   const typingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Audio recording refs
@@ -289,16 +290,22 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
     return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
   };
 
-  const handleMediaUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleMediaUpload = async (e: React.ChangeEvent<HTMLInputElement>, isViewOnce = false) => {
     const rawFiles = Array.from(e.target.files || []);
     if (rawFiles.length === 0) return;
 
     // Reset input so user can choose same files again if needed
     e.target.value = '';
 
-    // Allow user to select and send up to 3 photos at once
-    const filesToUpload = rawFiles.slice(0, 3);
+    // Allow user to select and send up to 3 photos at once (or 1 if view once)
+    const filesToUpload = rawFiles.slice(0, isViewOnce ? 1 : 3);
     setIsUploadingMedia(true);
+
+    const currentCaption = text.trim();
+    if (currentCaption) {
+      setText('');
+      if (textareaRef.current) textareaRef.current.style.height = 'auto';
+    }
 
     try {
       for (const file of filesToUpload) {
@@ -309,7 +316,7 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
           await new Promise<void>((resolve) => {
             reader.onload = () => {
               if (typeof reader.result === 'string') {
-                onSendMedia(reader.result, 'video');
+                onSendMedia(reader.result, isViewOnce ? 'view_once' : 'video', currentCaption || undefined);
               }
               resolve();
             };
@@ -331,7 +338,7 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
           }
 
           // Send cleanly without weird filename caption
-          onSendMedia(finalUrl, 'image');
+          onSendMedia(finalUrl, isViewOnce ? 'view_once' : 'image', currentCaption || undefined);
         }
       }
     } catch (err) {
@@ -345,7 +352,7 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
 
   return (
     <div className="shrink-0 flex-shrink-0 w-full bg-[#121212] border-t border-[#262626] relative z-20 select-none pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))]">
-      {/* Hidden file inputs for Camera and Photo Gallery */}
+      {/* Hidden file inputs for Camera, Photo Gallery, and View Once */}
       <input
         type="file"
         ref={cameraInputRef}
@@ -360,6 +367,13 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
         onChange={handleMediaUpload}
         accept="image/*,video/*"
         multiple
+        className="hidden"
+      />
+      <input
+        type="file"
+        ref={viewOnceInputRef}
+        onChange={(e) => handleMediaUpload(e, true)}
+        accept="image/*"
         className="hidden"
       />
 
@@ -468,8 +482,20 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
               onClick={() => cameraInputRef.current?.click()}
               aria-label="Camera"
               className="w-[38px] h-[38px] sm:w-[40px] sm:h-[40px] rounded-full bg-[#3797F0] hover:bg-[#2884db] active:scale-95 text-white flex items-center justify-center shrink-0 transition-transform cursor-pointer shadow-sm"
+              title="Take a photo"
             >
               <Camera className="w-[19px] h-[19px] sm:w-[20px] sm:h-[20px] stroke-[2]" />
+            </button>
+
+            {/* Plus / Attachments Button */}
+            <button
+              type="button"
+              onClick={() => setIsAttachmentOpen(true)}
+              aria-label="More attachments"
+              className="w-[38px] h-[38px] sm:w-[40px] sm:h-[40px] rounded-full bg-[#262626] hover:bg-[#323232] active:scale-95 text-neutral-300 hover:text-white flex items-center justify-center shrink-0 transition-transform cursor-pointer border border-[#383838]"
+              title="Add attachments or View Once photo"
+            >
+              <Plus className="w-[20px] h-[20px] stroke-[2]" />
             </button>
 
             {/* Middle Input Pill */}
@@ -521,6 +547,22 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
                     ) : (
                       <Image className="w-[19px] h-[19px] sm:w-[20px] sm:h-[20px] stroke-[1.8]" />
                     )}
+                  </button>
+
+                  {/* View Once Photo Button */}
+                  <button
+                    type="button"
+                    onClick={() => !isUploadingMedia && viewOnceInputRef.current?.click()}
+                    disabled={isUploadingMedia}
+                    aria-label="Send View Once photo"
+                    className="p-1 sm:p-1.5 hover:opacity-80 active:scale-95 transition-all cursor-pointer text-white disabled:opacity-50 relative group"
+                    title={isUploadingMedia ? 'Sending media...' : 'Send View Once photo (disappears after viewing)'}
+                  >
+                    <div className="w-[20px] h-[20px] sm:w-[22px] sm:h-[22px] rounded-full border-[1.8px] border-dashed border-[#B6A4DC] flex items-center justify-center group-hover:border-white transition-colors bg-[#B6A4DC]/10">
+                      <span className="text-[10.5px] font-bold text-[#B6A4DC] group-hover:text-white leading-none">
+                        1
+                      </span>
+                    </div>
                   </button>
                 </div>
               )}

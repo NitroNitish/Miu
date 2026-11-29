@@ -718,10 +718,28 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
     );
 
     if (isSupabaseConfigured) {
+      let rpcSucceeded = false;
       try {
-        await supabase.rpc('open_view_once_media', { p_message_id: messageId });
+        const { error } = await supabase.rpc('open_view_once_media', { p_message_id: messageId });
+        if (!error) {
+          rpcSucceeded = true;
+        }
       } catch (err) {
-        console.error('Error opening view-once media:', err);
+        console.warn('RPC open_view_once_media failed or not found, falling back to direct update:', err);
+      }
+
+      if (!rpcSucceeded) {
+        try {
+          await supabase
+            .from('messages')
+            .update({
+              is_viewed: true,
+              viewed_at: new Date().toISOString(),
+            })
+            .eq('id', messageId);
+        } catch (directErr) {
+          console.error('Failed direct update for view-once message:', directErr);
+        }
       }
     }
   };

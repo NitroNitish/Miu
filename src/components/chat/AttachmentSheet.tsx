@@ -16,6 +16,7 @@ export const AttachmentSheet: React.FC<AttachmentSheetProps> = ({
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
+  const viewOnceInputRef = useRef<HTMLInputElement>(null);
 
   const curatedPhotos = [
     {
@@ -66,7 +67,7 @@ export const AttachmentSheet: React.FC<AttachmentSheetProps> = ({
   };
 
   const handleSelectCurated = (url: string, isViewOnce = false) => {
-    onSendMedia(url, isViewOnce ? 'view_once' : 'image', isViewOnce ? '1 View Once' : 'Shared photo');
+    onSendMedia(url, isViewOnce ? 'view_once' : 'image');
     onClose();
   };
 
@@ -87,6 +88,13 @@ export const AttachmentSheet: React.FC<AttachmentSheetProps> = ({
         onChange={(e) => handleFileUpload(e, false)}
         accept="image/*"
         capture="environment"
+        className="hidden"
+      />
+      <input
+        type="file"
+        ref={viewOnceInputRef}
+        onChange={(e) => handleFileUpload(e, true)}
+        accept="image/*"
         className="hidden"
       />
 
@@ -120,14 +128,13 @@ export const AttachmentSheet: React.FC<AttachmentSheetProps> = ({
 
         {/* View Once */}
         <button
-          onClick={() => {
-            handleSelectCurated(curatedPhotos[1].url, true);
-          }}
+          onClick={() => viewOnceInputRef.current?.click()}
           className="flex flex-col items-center gap-1.5 p-2 rounded-2xl hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer group"
+          title="Send View Once photo (disappears after viewing)"
         >
           <div className="w-12 h-12 rounded-2xl bg-[#A99BCB]/15 dark:bg-[#B6A4DC]/15 border border-[#A99BCB]/40 dark:border-[#B6A4DC]/40 flex items-center justify-center text-[#A99BCB] dark:text-[#B6A4DC] group-hover:scale-105 transition-transform relative">
             <Eye className="w-5 h-5 stroke-[1.8]" />
-            <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-[#A99BCB] dark:bg-[#B6A4DC] text-white dark:text-[#111214] text-[8px] font-bold flex items-center justify-center">
+            <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#D91A8E] text-white text-[9px] font-bold flex items-center justify-center shadow-sm">
               1
             </span>
           </div>
