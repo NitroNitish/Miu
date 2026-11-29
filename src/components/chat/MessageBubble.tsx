@@ -471,10 +471,13 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                 className="w-full max-h-84 object-cover rounded-[20px] transition-transform duration-200 group-hover/img:scale-[1.01]"
                 loading="lazy"
               />
-              {message.content && message.content !== 'Shared image' && (
-                <p className="text-[14px] px-3 py-2 leading-relaxed text-white select-text">
-                  {message.content}
-                </p>
+              {message.content &&
+                message.content !== 'Shared image' &&
+                message.content !== 'Shared media' &&
+                !/\.(jpe?g|png|webp|gif|heic|mp4|mov)$/i.test(message.content.trim()) && (
+                  <p className="text-[14px] px-3 py-2 leading-relaxed text-white select-text">
+                    {message.content}
+                  </p>
               )}
             </div>
           )}

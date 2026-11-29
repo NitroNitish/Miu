@@ -562,15 +562,19 @@ export const ChatPage: React.FC = () => {
     type: 'image' | 'video' | 'view_once',
     caption?: string
   ) => {
+    // Clean caption: if caption looks like a raw filename (e.g. 1265365.jpg, img_123.png), discard it
+    const isFilename = caption && /\.(jpe?g|png|webp|gif|heic|mp4|mov)$/i.test(caption.trim());
+    const cleanContent = isFilename ? '' : caption || '';
+
     sendMessage({
-      content: caption || (type === 'view_once' ? 'View once photo' : 'Shared media'),
+      content: cleanContent,
       type,
       mediaUrl: url,
       isViewOnce: type === 'view_once',
       replyTo: getReplyPayload(replyingTo),
     });
     setReplyingTo(null);
-    setToastMessage(type === 'view_once' ? 'Sent View Once photo' : 'Media sent');
+    setToastMessage(type === 'view_once' ? 'Sent View Once photo' : 'Photo sent');
   };
 
   const handleSendVoice = async ({

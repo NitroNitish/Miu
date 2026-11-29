@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { Image, Camera, Eye } from 'lucide-react';
 import { BottomSheet } from '../common/BottomSheet';
+import { compressImage } from '../../utils/imageCompressor';
 
 interface AttachmentSheetProps {
   isOpen: boolean;
@@ -35,23 +36,33 @@ export const AttachmentSheet: React.FC<AttachmentSheetProps> = ({
     },
   ];
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>, isViewOnce = false) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, isViewOnce = false) => {
+    const rawFiles = Array.from(e.target.files || []);
+    if (rawFiles.length === 0) return;
+    e.target.value = '';
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        const isVideo = file.type.startsWith('video');
-        onSendMedia(
-          reader.result,
-          isViewOnce ? 'view_once' : isVideo ? 'video' : 'image',
-          file.name
-        );
-        onClose();
+    const filesToUpload = rawFiles.slice(0, isViewOnce ? 1 : 3);
+    onClose();
+
+    for (const file of filesToUpload) {
+      const isVideo = file.type.startsWith('video');
+      if (isVideo) {
+        const reader = new FileReader();
+        await new Promise<void>((resolve) => {
+          reader.onload = () => {
+            if (typeof reader.result === 'string') {
+              onSendMedia(reader.result, isViewOnce ? 'view_once' : 'video');
+            }
+            resolve();
+          };
+          reader.onerror = () => resolve();
+          reader.readAsDataURL(file);
+        });
+      } else {
+        const { dataUrl } = await compressImage(file, 1400, 0.82);
+        onSendMedia(dataUrl, isViewOnce ? 'view_once' : 'image');
       }
-    };
-    reader.readAsDataURL(file);
+    }
   };
 
   const handleSelectCurated = (url: string, isViewOnce = false) => {
@@ -67,6 +78,7 @@ export const AttachmentSheet: React.FC<AttachmentSheetProps> = ({
         ref={fileInputRef}
         onChange={(e) => handleFileUpload(e, false)}
         accept="image/*,video/*"
+        multiple
         className="hidden"
       />
       <input

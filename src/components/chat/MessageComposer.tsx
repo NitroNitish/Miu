@@ -1,8 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Camera, Mic, Image, Send, X, Trash2, Reply, AlertCircle } from 'lucide-react';
+import { Camera, Mic, Image, Send, X, Trash2, Reply, AlertCircle, Loader2 } from 'lucide-react';
 import { AttachmentSheet } from './AttachmentSheet';
 import { Message } from '../../types';
 import { useChat } from '../../context/ChatContext';
+import { compressImage } from '../../utils/imageCompressor';
 
 interface MessageComposerProps {
   onSendMessage: (text: string) => void;
@@ -24,6 +25,7 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
   const [text, setText] = useState('');
   const [isAttachmentOpen, setIsAttachmentOpen] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
+  const [isUploadingMedia, setIsUploadingMedia] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [audioLevels, setAudioLevels] = useState<number[]>([30, 60, 45, 80, 50, 70, 40, 65, 55, 35]);
   const [micError, setMicError] = useState<string | null>(null);
@@ -288,26 +290,55 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
   };
 
   const handleMediaUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const rawFiles = Array.from(e.target.files || []);
+    if (rawFiles.length === 0) return;
 
-    const isVideo = file.type.startsWith('video');
+    // Reset input so user can choose same files again if needed
+    e.target.value = '';
 
-    // Try Supabase Storage upload first
-    const uploadedUrl = await uploadMediaFile(file, 'chat-media');
-    if (uploadedUrl) {
-      onSendMedia(uploadedUrl, isVideo ? 'video' : 'image', file.name);
-      return;
-    }
+    // Allow user to select and send up to 3 photos at once
+    const filesToUpload = rawFiles.slice(0, 3);
+    setIsUploadingMedia(true);
 
-    // Local Base64 fallback if storage not configured
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        onSendMedia(reader.result, isVideo ? 'video' : 'image', file.name);
+    try {
+      for (const file of filesToUpload) {
+        const isVideo = file.type.startsWith('video');
+
+        if (isVideo) {
+          const reader = new FileReader();
+          await new Promise<void>((resolve) => {
+            reader.onload = () => {
+              if (typeof reader.result === 'string') {
+                onSendMedia(reader.result, 'video');
+              }
+              resolve();
+            };
+            reader.onerror = () => resolve();
+            reader.readAsDataURL(file);
+          });
+        } else {
+          // Compress photo using canvas to ~120-200KB for fast, pristine delivery
+          const { blob, dataUrl } = await compressImage(file, 1400, 0.82);
+
+          let finalUrl = dataUrl;
+          try {
+            const uploadedUrl = await uploadMediaFile(blob, 'chat-media');
+            if (uploadedUrl) {
+              finalUrl = uploadedUrl;
+            }
+          } catch {
+            // Storage unavailable; dataUrl fallback used
+          }
+
+          // Send cleanly without weird filename caption
+          onSendMedia(finalUrl, 'image');
+        }
       }
-    };
-    reader.readAsDataURL(file);
+    } catch (err) {
+      console.error('Error uploading media:', err);
+    } finally {
+      setIsUploadingMedia(false);
+    }
   };
 
   const hasText = text.trim().length > 0;
@@ -328,6 +359,7 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
         ref={galleryInputRef}
         onChange={handleMediaUpload}
         accept="image/*,video/*"
+        multiple
         className="hidden"
       />
 
@@ -478,12 +510,17 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
                   {/* Gallery */}
                   <button
                     type="button"
-                    onClick={() => galleryInputRef.current?.click()}
+                    onClick={() => !isUploadingMedia && galleryInputRef.current?.click()}
+                    disabled={isUploadingMedia}
                     aria-label="Gallery photo"
-                    className="p-1 sm:p-1.5 hover:opacity-80 active:scale-95 transition-all cursor-pointer text-white"
-                    title="Send image"
+                    className="p-1 sm:p-1.5 hover:opacity-80 active:scale-95 transition-all cursor-pointer text-white disabled:opacity-50"
+                    title={isUploadingMedia ? 'Sending photos...' : 'Send image (select up to 3)'}
                   >
-                    <Image className="w-[19px] h-[19px] sm:w-[20px] sm:h-[20px] stroke-[1.8]" />
+                    {isUploadingMedia ? (
+                      <Loader2 className="w-[19px] h-[19px] sm:w-[20px] sm:h-[20px] animate-spin text-[#B6A4DC]" />
+                    ) : (
+                      <Image className="w-[19px] h-[19px] sm:w-[20px] sm:h-[20px] stroke-[1.8]" />
+                    )}
                   </button>
                 </div>
               )}

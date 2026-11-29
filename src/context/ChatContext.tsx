@@ -590,13 +590,15 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
             }
           : null;
 
+        const dbMessageType = interactionType ? 'text' : type;
+
         const { data: inserted, error } = await supabase
           .from('messages')
           .insert([
             {
               conversation_id: connection.conversation_id,
               sender_id: authUser.id,
-              message_type: 'text', // Safe fallback so Postgres check constraint is never violated
+              message_type: dbMessageType,
               content,
               media_path: mediaUrl,
               duration,
