@@ -560,21 +560,34 @@ export const ChatPage: React.FC = () => {
   const handleSendMedia = (
     url: string,
     type: 'image' | 'video' | 'view_once',
-    caption?: string
+    caption?: string,
+    viewLimit?: number
   ) => {
     // Clean caption: if caption looks like a raw filename (e.g. 1265365.jpg, img_123.png), discard it
     const isFilename = caption && /\.(jpe?g|png|webp|gif|heic|mp4|mov)$/i.test(caption.trim());
     const cleanContent = isFilename ? '' : caption || '';
+    const isViewOnce = type === 'view_once' || (typeof viewLimit === 'number' && viewLimit > 0);
 
     sendMessage({
       content: cleanContent,
-      type,
+      type: isViewOnce ? 'view_once' : type,
       mediaUrl: url,
-      isViewOnce: type === 'view_once',
+      isViewOnce,
+      viewLimit,
+      viewCount: 0,
       replyTo: getReplyPayload(replyingTo),
     });
     setReplyingTo(null);
-    setToastMessage(type === 'view_once' ? 'Sent View Once photo' : 'Photo sent');
+
+    const toastMsg =
+      viewLimit === 1
+        ? 'Sent View Once photo'
+        : viewLimit === 2
+        ? 'Sent Allow Replay photo'
+        : type === 'view_once'
+        ? 'Sent View Once photo'
+        : 'Photo sent';
+    setToastMessage(toastMsg);
   };
 
   const handleSendVoice = async ({
@@ -637,8 +650,13 @@ export const ChatPage: React.FC = () => {
     setViewingMedia(mediaItem);
   };
 
-  const handleOpenViewOnce = (messageId: string, url: string) => {
-    setActiveViewOnceMedia({ messageId, url });
+  const handleOpenViewOnce = (
+    messageId: string,
+    url: string,
+    viewLimit?: number,
+    viewCount?: number
+  ) => {
+    setActiveViewOnceMedia({ messageId, url, viewLimit, viewCount });
   };
 
   const lastMessage = messages[messages.length - 1];

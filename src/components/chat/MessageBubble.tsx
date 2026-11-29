@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { Reply, Trash2, Copy, Smile, Eye, EyeOff, Sparkles, Ban, Edit3, Plus } from 'lucide-react';
+import { Reply, Trash2, Copy, Smile, Eye, EyeOff, Sparkles, Ban, Edit3, Plus, RotateCcw } from 'lucide-react';
 import { Message } from '../../types';
 import { VoiceMessage } from './VoiceMessage';
 import { EmojiLibraryModal } from './EmojiLibraryModal';
@@ -19,7 +19,7 @@ interface MessageBubbleProps {
   onCopy: (text: string) => void;
   onEdit?: (msg: Message) => void;
   onOpenMedia?: (url: string) => void;
-  onOpenViewOnce?: (messageId: string, url: string) => void;
+  onOpenViewOnce?: (messageId: string, url: string, viewLimit?: number, viewCount?: number) => void;
   onNavigateToOriginal?: (messageId: string) => void;
   isHighlighted?: boolean;
 }
@@ -257,13 +257,21 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
     }
   };
 
+  const isViewOnceMsg = message.type === 'view_once' || Boolean(message.isViewOnce);
+  const mediaSrc = message.mediaUrl || (message.content?.startsWith('data:image') ? message.content : null);
+
+  const isExpired = Boolean(
+    message.isViewed ||
+    (typeof message.viewLimit === 'number' && message.viewLimit > 0 && (message.viewCount || 0) >= message.viewLimit)
+  );
+
   const handleBubbleClick = () => {
     if (dragOffset > 5) return;
     if (message.isDeletedForEveryone) return;
-    if (message.type === 'view_once' && !message.isViewed && message.mediaUrl && onOpenViewOnce) {
-      onOpenViewOnce(message.id, message.mediaUrl);
-    } else if (message.type === 'image' && message.mediaUrl && onOpenMedia) {
-      onOpenMedia(message.mediaUrl);
+    if (isViewOnceMsg && !isExpired && mediaSrc && onOpenViewOnce) {
+      onOpenViewOnce(message.id, mediaSrc, message.viewLimit, message.viewCount);
+    } else if (message.type === 'image' && !isViewOnceMsg && mediaSrc && onOpenMedia) {
+      onOpenMedia(mediaSrc);
     }
   };
 
@@ -460,7 +468,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
           )}
 
           {/* IMAGE MESSAGE */}
-          {message.type === 'image' && message.mediaUrl && (
+          {message.type === 'image' && !isViewOnceMsg && message.mediaUrl && (
             <div
               onClick={handleBubbleClick}
               className="cursor-pointer group/img relative rounded-[20px] overflow-hidden"
@@ -497,23 +505,31 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
             </div>
           )}
 
-          {/* VIEW ONCE MEDIA */}
-          {message.type === 'view_once' && (
+          {/* VIEW ONCE & REPLAY MEDIA */}
+          {isViewOnceMsg && (
             <div
               onClick={handleBubbleClick}
-              className={`flex items-center gap-3 py-1 px-1.5 rounded-xl transition-all ${message.isViewed
+              className={`flex items-center gap-3 py-1 px-1.5 rounded-xl transition-all ${
+                isExpired
                   ? 'opacity-60 cursor-default'
                   : 'cursor-pointer hover:opacity-90 active:scale-[0.98]'
-                }`}
+              }`}
             >
               <div
-                className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 border ${message.isViewed
+                className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 border ${
+                  isExpired
                     ? 'border-neutral-500 bg-transparent text-neutral-400'
+                    : isOutgoing
+                    ? 'border-white/50 bg-white/20 text-white'
+                    : message.viewLimit === 2
+                    ? 'border-[#3797F0] bg-[#3797F0]/15 text-[#3797F0]'
                     : 'border-[#D91A8E] bg-[#D91A8E]/15 text-[#D91A8E]'
-                  }`}
+                }`}
               >
-                {message.isViewed ? (
+                {isExpired ? (
                   <EyeOff className="w-4.5 h-4.5" />
+                ) : message.viewLimit === 2 && (message.viewCount || 0) === 1 ? (
+                  <RotateCcw className="w-4.5 h-4.5" />
                 ) : (
                   <Eye className="w-4.5 h-4.5" />
                 )}
@@ -521,17 +537,35 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
               <div className="flex flex-col">
                 <div className="flex items-center gap-1.5">
                   <span className="text-sm font-semibold">
-                    {message.isViewed ? 'Opened' : 'Photo'}
+                    {isExpired ? 'Opened' : 'Photo'}
                   </span>
-                  {!message.isViewed && (
-                    <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-[#D91A8E] text-white font-bold">
-                      1
+                  {!isExpired && (
+                    <span
+                      className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+                        isOutgoing
+                          ? 'bg-white text-neutral-900'
+                          : message.viewLimit === 2
+                          ? 'bg-[#3797F0] text-white'
+                          : 'bg-[#D91A8E] text-white'
+                      }`}
+                    >
+                      {message.viewLimit === 2
+                        ? (message.viewCount || 0) === 1
+                          ? '1 left'
+                          : '2'
+                        : '1'}
                     </span>
                   )}
                 </div>
                 <span className="text-xs opacity-75">
-                  {message.isViewed
-                    ? 'View once media has expired'
+                  {isExpired
+                    ? message.viewLimit === 2
+                      ? 'Replay has expired'
+                      : 'View once photo expired'
+                    : message.viewLimit === 2
+                    ? (message.viewCount || 0) === 1
+                      ? '1 view left • Tap to replay'
+                      : '2 views allowed • Tap to view'
                     : 'Tap to view once'}
                 </span>
               </div>

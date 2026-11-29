@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { X, EyeOff, ShieldAlert } from 'lucide-react';
+import { X, EyeOff, ShieldAlert, RotateCcw } from 'lucide-react';
 import { useChat } from '../../context/ChatContext';
 
 export const ViewOnceModal: React.FC = () => {
@@ -23,6 +23,10 @@ export const ViewOnceModal: React.FC = () => {
 
   if (!activeViewOnceMedia) return null;
 
+  const isReplay = activeViewOnceMedia.viewLimit === 2;
+  const currentCount = activeViewOnceMedia.viewCount || 0;
+  const isFinalView = isReplay ? currentCount >= 1 : true;
+
   const handleClose = () => {
     markViewOnceAsViewed(activeViewOnceMedia.messageId);
     setActiveViewOnceMedia(null);
@@ -33,8 +37,18 @@ export const ViewOnceModal: React.FC = () => {
       {/* Top Bar */}
       <div className="w-full flex items-center justify-between z-10 pt-2 safe-pt">
         <div className="flex items-center gap-2 bg-neutral-900/80 px-3 py-1.5 rounded-full border border-neutral-800">
-          <EyeOff className="w-4 h-4 text-[#A99BCB]" />
-          <span className="text-xs font-medium">View Once Media</span>
+          {isReplay ? (
+            <RotateCcw className="w-4 h-4 text-[#3797F0]" />
+          ) : (
+            <EyeOff className="w-4 h-4 text-[#A99BCB]" />
+          )}
+          <span className="text-xs font-medium">
+            {isReplay
+              ? currentCount === 0
+                ? 'Allow Replay • 1st of 2 views'
+                : 'Allow Replay • Final view'
+              : 'View Once Media'}
+          </span>
         </div>
 
         <button
@@ -59,7 +73,11 @@ export const ViewOnceModal: React.FC = () => {
       <div className="w-full pb-4 safe-pb flex justify-center">
         <div className="flex items-center gap-2 bg-neutral-900/90 text-neutral-400 text-xs px-4 py-2 rounded-full border border-neutral-800">
           <ShieldAlert className="w-4 h-4 text-amber-400" />
-          <span>This media will expire as soon as you close this viewer.</span>
+          <span>
+            {isFinalView
+              ? 'This media will expire as soon as you close this viewer.'
+              : 'You can replay this photo one more time after closing.'}
+          </span>
         </div>
       </div>
     </div>

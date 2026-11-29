@@ -1,13 +1,19 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Camera, Mic, Image, Send, X, Trash2, Reply, AlertCircle, Loader2 } from 'lucide-react';
 import { AttachmentSheet } from './AttachmentSheet';
+import { CameraCaptureModal } from './CameraCaptureModal';
 import { Message } from '../../types';
 import { useChat } from '../../context/ChatContext';
 import { compressImage } from '../../utils/imageCompressor';
 
 interface MessageComposerProps {
   onSendMessage: (text: string) => void;
-  onSendMedia: (url: string, type: 'image' | 'video' | 'view_once', caption?: string) => void;
+  onSendMedia: (
+    url: string,
+    type: 'image' | 'video' | 'view_once',
+    caption?: string,
+    viewLimit?: number
+  ) => void;
   onSendVoice: (audioData: { blob: Blob; url: string; duration: number }) => void;
   replyingTo: Message | null;
   onCancelReply: () => void;
@@ -29,6 +35,11 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [audioLevels, setAudioLevels] = useState<number[]>([30, 60, 45, 80, 50, 70, 40, 65, 55, 35]);
   const [micError, setMicError] = useState<string | null>(null);
+
+  // Direct Camera Capture & View Once Modal State
+  const [capturedPhotoUrl, setCapturedPhotoUrl] = useState<string | null>(null);
+  const [capturedPhotoBlob, setCapturedPhotoBlob] = useState<Blob | null>(null);
+  const [isCameraModalOpen, setIsCameraModalOpen] = useState(false);
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
@@ -341,6 +352,47 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
     }
   };
 
+  // Direct Camera Capture handler -> opens CameraCaptureModal with view-limit choices
+  const handleCameraCapture = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    e.target.value = '';
+
+    try {
+      const { blob, dataUrl } = await compressImage(file, 1400, 0.85);
+      setCapturedPhotoBlob(blob);
+      setCapturedPhotoUrl(dataUrl);
+      setIsCameraModalOpen(true);
+    } catch (err) {
+      console.error('Camera capture compression failed:', err);
+    }
+  };
+
+  const handleConfirmCameraSend = async (viewLimit: number, caption?: string) => {
+    if (!capturedPhotoUrl) return;
+    setIsUploadingMedia(true);
+
+    let finalUrl = capturedPhotoUrl;
+    if (capturedPhotoBlob) {
+      try {
+        const uploadedUrl = await uploadMediaFile(capturedPhotoBlob, 'chat-media');
+        if (uploadedUrl) {
+          finalUrl = uploadedUrl;
+        }
+      } catch {
+        // Fallback to dataUrl
+      }
+    }
+
+    const isViewOnce = viewLimit > 0;
+    onSendMedia(finalUrl, isViewOnce ? 'view_once' : 'image', caption, viewLimit);
+
+    setIsUploadingMedia(false);
+    setIsCameraModalOpen(false);
+    setCapturedPhotoUrl(null);
+    setCapturedPhotoBlob(null);
+  };
+
   const hasText = text.trim().length > 0;
 
   return (
@@ -349,8 +401,8 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
       <input
         type="file"
         ref={cameraInputRef}
-        onChange={handleMediaUpload}
-        accept="image/*,video/*"
+        onChange={handleCameraCapture}
+        accept="image/*"
         capture="environment"
         className="hidden"
       />
@@ -462,14 +514,18 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
         ) : (
           /* Normal Composer Row */
           <>
-            {/* Left Camera Button */}
+            {/* Left Blue Camera Button with View Once Indicator */}
             <button
               type="button"
               onClick={() => cameraInputRef.current?.click()}
-              aria-label="Camera"
-              className="w-[38px] h-[38px] sm:w-[40px] sm:h-[40px] rounded-full bg-[#3797F0] hover:bg-[#2884db] active:scale-95 text-white flex items-center justify-center shrink-0 transition-transform cursor-pointer shadow-sm"
+              aria-label="Direct Camera (View Once, Replay, or Chat)"
+              className="w-[38px] h-[38px] sm:w-[40px] sm:h-[40px] rounded-full bg-[#3797F0] hover:bg-[#2884db] active:scale-95 text-white flex items-center justify-center shrink-0 transition-transform cursor-pointer shadow-sm relative group"
+              title="Take photo (View Once, Replay, or Keep in Chat)"
             >
               <Camera className="w-[19px] h-[19px] sm:w-[20px] sm:h-[20px] stroke-[2]" />
+              <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-[#D91A8E] text-[8px] font-bold text-white flex items-center justify-center border border-[#121212] shadow-xs">
+                1
+              </span>
             </button>
 
             {/* Middle Input Pill */}
@@ -534,6 +590,20 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
         isOpen={isAttachmentOpen}
         onClose={() => setIsAttachmentOpen(false)}
         onSendMedia={onSendMedia}
+      />
+
+      {/* Direct Camera Capture Modal with View Limit Options */}
+      <CameraCaptureModal
+        isOpen={isCameraModalOpen}
+        photoUrl={capturedPhotoUrl}
+        partnerName={partner.name}
+        isSending={isUploadingMedia}
+        onClose={() => {
+          setIsCameraModalOpen(false);
+          setCapturedPhotoUrl(null);
+          setCapturedPhotoBlob(null);
+        }}
+        onSend={handleConfirmCameraSend}
       />
     </div>
   );

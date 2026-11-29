@@ -32,6 +32,8 @@ export interface Message {
   reactions?: { [emoji: string]: number };
   isViewOnce?: boolean;
   isViewed?: boolean;
+  viewLimit?: number; // 1 (view once), 2 (allow replay), or 0 (unlimited/keep in chat)
+  viewCount?: number; // number of times viewed by recipient
   isDeletedForEveryone?: boolean;
   isEdited?: boolean;
   interactionType?: 'nudge' | 'pulse' | 'music' | 'weather' | 'ai';

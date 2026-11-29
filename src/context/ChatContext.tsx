@@ -23,6 +23,8 @@ interface ChatContextType {
     type?: Message['type'];
     mediaUrl?: string;
     isViewOnce?: boolean;
+    viewLimit?: number;
+    viewCount?: number;
     replyTo?: Message['replyTo'];
     interactionType?: Message['interactionType'];
     interactionData?: Message['interactionData'];
@@ -39,8 +41,8 @@ interface ChatContextType {
   startCall: (type: 'audio' | 'video') => void;
   endCall: () => void;
   triggerPartnerResponse: (triggerText?: string) => void;
-  activeViewOnceMedia: { messageId: string; url: string } | null;
-  setActiveViewOnceMedia: (media: { messageId: string; url: string } | null) => void;
+  activeViewOnceMedia: { messageId: string; url: string; viewLimit?: number; viewCount?: number } | null;
+  setActiveViewOnceMedia: (media: { messageId: string; url: string; viewLimit?: number; viewCount?: number } | null) => void;
   broadcastTyping: (isTyping: boolean) => void;
   uploadMediaFile: (file: File | Blob, bucket?: 'chat-media' | 'voice-messages') => Promise<string | null>;
   markChatAsSeen: () => Promise<void>;
@@ -70,7 +72,12 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
     type: null,
   });
 
-  const [activeViewOnceMedia, setActiveViewOnceMedia] = useState<{ messageId: string; url: string } | null>(null);
+  const [activeViewOnceMedia, setActiveViewOnceMedia] = useState<{
+    messageId: string;
+    url: string;
+    viewLimit?: number;
+    viewCount?: number;
+  } | null>(null);
 
   const presenceChannelRef = useRef<RealtimeChannel | null>(null);
   const messageChannelRef = useRef<RealtimeChannel | null>(null);
@@ -121,6 +128,13 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const interactionData = meta?.interactionData;
       const isAi = interactionType === 'ai';
 
+      const viewLimit = typeof meta?.viewLimit === 'number'
+        ? meta.viewLimit
+        : (m.is_view_once ? 1 : undefined);
+      const viewCount = typeof meta?.viewCount === 'number'
+        ? meta.viewCount
+        : (m.is_viewed ? (viewLimit || 1) : 0);
+
       return {
         id: m.id,
         sender: isAi ? 'partner' : isSender ? 'user' : 'partner',
@@ -142,6 +156,8 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
         reactions: cleanReactions,
         isViewOnce: m.is_view_once,
         isViewed: m.is_viewed,
+        viewLimit,
+        viewCount,
         isDeletedForEveryone: m.deleted_for_everyone,
         isEdited: !!m.edited_at,
         interactionType,
@@ -540,6 +556,8 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
     type = 'text',
     mediaUrl,
     isViewOnce = false,
+    viewLimit,
+    viewCount = 0,
     replyTo,
     duration,
     interactionType,
@@ -549,6 +567,8 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
     type?: Message['type'];
     mediaUrl?: string;
     isViewOnce?: boolean;
+    viewLimit?: number;
+    viewCount?: number;
     replyTo?: Message['replyTo'];
     interactionType?: Message['interactionType'];
     interactionData?: Message['interactionData'];
@@ -566,6 +586,8 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
       duration,
       isViewOnce,
       isViewed: false,
+      viewLimit,
+      viewCount,
       timestamp: getCurrentTime(),
       date: 'Today',
       createdAt: nowIso,
@@ -581,13 +603,19 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // 2. Persist to Supabase if configured and connected
     if (isSupabaseConfigured && connection?.conversation_id && authUser) {
       try {
-        const reactionsPayload = interactionType
-          ? {
-              _meta: {
-                interactionType,
-                interactionData,
-              },
-            }
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const metaPayload: Record<string, any> = {};
+        if (interactionType) {
+          metaPayload.interactionType = interactionType;
+          metaPayload.interactionData = interactionData;
+        }
+        if (typeof viewLimit === 'number') {
+          metaPayload.viewLimit = viewLimit;
+          metaPayload.viewCount = viewCount;
+        }
+
+        const reactionsPayload = Object.keys(metaPayload).length > 0
+          ? { _meta: metaPayload }
           : null;
 
         const dbMessageType = interactionType ? 'text' : type;
@@ -713,15 +741,56 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // VIEW ONCE ATOMIC CONSUMPTION
   const markViewOnceAsViewed = async (messageId: string) => {
+    let nextViewCount = 1;
+    let nextIsViewed = true;
+
     setMessages((prev) =>
-      prev.map((msg) => (msg.id === messageId ? { ...msg, isViewed: true } : msg))
+      prev.map((msg) => {
+        if (msg.id === messageId) {
+          const limit = typeof msg.viewLimit === 'number' ? msg.viewLimit : 1;
+          const currentCount = msg.viewCount || 0;
+          nextViewCount = currentCount + 1;
+          nextIsViewed = limit > 0 ? nextViewCount >= limit : false;
+          return {
+            ...msg,
+            viewCount: nextViewCount,
+            isViewed: nextIsViewed,
+          };
+        }
+        return msg;
+      })
     );
 
     if (isSupabaseConfigured) {
       try {
-        await supabase.rpc('open_view_once_media', { p_message_id: messageId });
+        const { data: currentMsg } = await supabase
+          .from('messages')
+          .select('reactions')
+          .eq('id', messageId)
+          .single();
+
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const rawReactions = (currentMsg?.reactions || {}) as Record<string, any>;
+        const currentMeta = rawReactions._meta || {};
+        const updatedMeta = {
+          ...currentMeta,
+          viewCount: nextViewCount,
+        };
+        const updatedReactions = {
+          ...rawReactions,
+          _meta: updatedMeta,
+        };
+
+        await supabase
+          .from('messages')
+          .update({
+            is_viewed: nextIsViewed,
+            viewed_at: nextIsViewed ? new Date().toISOString() : null,
+            reactions: updatedReactions,
+          })
+          .eq('id', messageId);
       } catch (err) {
-        console.error('Error opening view-once media:', err);
+        console.error('Error updating view-once media:', err);
       }
     }
   };
