@@ -257,16 +257,13 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
     }
   };
 
-  const isViewOnceMsg = message.type === 'view_once' || Boolean(message.isViewOnce);
-  const mediaSrc = message.mediaUrl || (message.content?.startsWith('data:image') ? message.content : null);
-
   const handleBubbleClick = () => {
     if (dragOffset > 5) return;
     if (message.isDeletedForEveryone) return;
-    if (isViewOnceMsg && !message.isViewed && mediaSrc && onOpenViewOnce) {
-      onOpenViewOnce(message.id, mediaSrc);
-    } else if (message.type === 'image' && !isViewOnceMsg && mediaSrc && onOpenMedia) {
-      onOpenMedia(mediaSrc);
+    if (message.type === 'view_once' && !message.isViewed && message.mediaUrl && onOpenViewOnce) {
+      onOpenViewOnce(message.id, message.mediaUrl);
+    } else if (message.type === 'image' && message.mediaUrl && onOpenMedia) {
+      onOpenMedia(message.mediaUrl);
     }
   };
 
@@ -463,7 +460,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
           )}
 
           {/* IMAGE MESSAGE */}
-          {message.type === 'image' && !isViewOnceMsg && message.mediaUrl && (
+          {message.type === 'image' && message.mediaUrl && (
             <div
               onClick={handleBubbleClick}
               className="cursor-pointer group/img relative rounded-[20px] overflow-hidden"
@@ -501,23 +498,19 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
           )}
 
           {/* VIEW ONCE MEDIA */}
-          {isViewOnceMsg && (
+          {message.type === 'view_once' && (
             <div
               onClick={handleBubbleClick}
-              className={`flex items-center gap-3 py-1 px-1.5 rounded-xl transition-all ${
-                message.isViewed
+              className={`flex items-center gap-3 py-1 px-1.5 rounded-xl transition-all ${message.isViewed
                   ? 'opacity-60 cursor-default'
                   : 'cursor-pointer hover:opacity-90 active:scale-[0.98]'
-              }`}
+                }`}
             >
               <div
-                className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 border ${
-                  message.isViewed
+                className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 border ${message.isViewed
                     ? 'border-neutral-500 bg-transparent text-neutral-400'
-                    : isOutgoing
-                    ? 'border-white/50 bg-white/20 text-white'
                     : 'border-[#D91A8E] bg-[#D91A8E]/15 text-[#D91A8E]'
-                }`}
+                  }`}
               >
                 {message.isViewed ? (
                   <EyeOff className="w-4.5 h-4.5" />
@@ -531,11 +524,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                     {message.isViewed ? 'Opened' : 'Photo'}
                   </span>
                   {!message.isViewed && (
-                    <span
-                      className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-                        isOutgoing ? 'bg-white text-neutral-900' : 'bg-[#D91A8E] text-white'
-                      }`}
-                    >
+                    <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-[#D91A8E] text-white font-bold">
                       1
                     </span>
                   )}
