@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Camera, Mic, Image, Send, X, Trash2, Reply, AlertCircle, Loader2 } from 'lucide-react';
+import { Camera, Image, Send, X, Trash2, Reply, AlertCircle, Loader2 } from 'lucide-react';
 import { AttachmentSheet } from './AttachmentSheet';
 import { CameraCaptureModal } from './CameraCaptureModal';
 import { Message } from '../../types';
@@ -552,17 +552,6 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
                 </button>
               ) : (
                 <div className="flex items-center gap-1 sm:gap-2 text-white shrink-0 ml-1">
-                  {/* Microphone (Start Voice Recording) */}
-                  <button
-                    type="button"
-                    onClick={startRecording}
-                    aria-label="Record voice note"
-                    className="p-1 sm:p-1.5 hover:opacity-80 active:scale-95 transition-all cursor-pointer text-white"
-                    title="Hold or tap to record voice note"
-                  >
-                    <Mic className="w-[19px] h-[19px] sm:w-[20px] sm:h-[20px] stroke-[1.8]" />
-                  </button>
-
                   {/* Gallery */}
                   <button
                     type="button"
