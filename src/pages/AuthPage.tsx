@@ -1,12 +1,13 @@
 import React, { useState, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
-import { Sun, Moon, AlertCircle, User, Lock, Sparkles, Camera } from 'lucide-react';
+import { Sun, Moon, AlertCircle, User, Lock, Sparkles, Camera, Check } from 'lucide-react';
 import { processProfilePicture } from '../utils/imageUtils';
 
 export const AuthPage: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { isDark, setThemeMode } = useTheme();
   const { login, register, isConfigured } = useAuth();
 
@@ -15,10 +16,14 @@ export const AuthPage: React.FC = () => {
   const [displayName, setDisplayName] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberBrowser, setRememberBrowser] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const avatarPickerRef = useRef<HTMLInputElement>(null);
+
+  const fromLocation = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname;
+  const targetRoute = fromLocation && fromLocation !== '/login' ? fromLocation : '/chat';
 
   const handleAvatarSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -37,10 +42,10 @@ export const AuthPage: React.FC = () => {
     setIsLoading(true);
 
     if (mode === 'login') {
-      const res = await login(username, password);
+      const res = await login(username, password, rememberBrowser);
       setIsLoading(false);
       if (res.success) {
-        navigate('/chats');
+        navigate(targetRoute, { replace: true });
       } else {
         setErrorMessage(res.error || 'Invalid username or password.');
       }
@@ -49,11 +54,12 @@ export const AuthPage: React.FC = () => {
         username,
         password,
         displayName.trim() || username.trim(),
-        avatarPreview || undefined
+        avatarPreview || undefined,
+        rememberBrowser
       );
       setIsLoading(false);
       if (res.success) {
-        navigate('/chats');
+        navigate(targetRoute, { replace: true });
       } else {
         setErrorMessage(res.error || 'Registration failed.');
       }
@@ -215,11 +221,31 @@ export const AuthPage: React.FC = () => {
               </button>
             </label>
 
+            {/* Remember Browser Toggle */}
+            <div className="flex items-center justify-between pt-1 px-1">
+              <button
+                type="button"
+                onClick={() => setRememberBrowser(!rememberBrowser)}
+                className="flex items-center gap-2 text-xs text-[#6E6860] dark:text-neutral-300 hover:text-[#1C1B1F] dark:hover:text-white transition-colors cursor-pointer select-none"
+              >
+                <span
+                  className={`w-4 h-4 rounded-md flex items-center justify-center border transition-colors ${
+                    rememberBrowser
+                      ? 'bg-[#A99BCB] dark:bg-[#B6A4DC] border-[#A99BCB] dark:border-[#B6A4DC] text-white dark:text-[#111214]'
+                      : 'border-[#CFC9C0] dark:border-neutral-600 bg-transparent'
+                  }`}
+                >
+                  {rememberBrowser && <Check className="w-3 h-3 stroke-[3]" />}
+                </span>
+                <span>Remember this browser</span>
+              </button>
+            </div>
+
             {/* Primary Submit Button */}
             <button
               type="submit"
               disabled={isLoading}
-              className="mt-6 w-full h-[52px] rounded-[16px] bg-[#1E1F24] dark:bg-[#B6A4DC] hover:opacity-90 active:scale-[0.99] text-white dark:text-[#111214] text-[15px] font-semibold transition-all cursor-pointer shadow-xs flex items-center justify-center gap-2"
+              className="mt-4 w-full h-[52px] rounded-[16px] bg-[#1E1F24] dark:bg-[#B6A4DC] hover:opacity-90 active:scale-[0.99] text-white dark:text-[#111214] text-[15px] font-semibold transition-all cursor-pointer shadow-xs flex items-center justify-center gap-2"
             >
               {isLoading ? (
                 mode === 'login' ? 'Signing in...' : 'Creating space...'

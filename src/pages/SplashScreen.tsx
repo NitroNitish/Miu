@@ -15,7 +15,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
 }) => {
   const navigate = useNavigate();
   const { isDark, setThemeMode } = useTheme();
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
 
   useEffect(() => {
     // Check if URL has invite parameters (e.g. from redirect or query string)
@@ -26,31 +26,32 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
       return;
     }
 
-    if (!autoRedirect) return;
+    if (!autoRedirect || isLoading) return;
     const timer = setTimeout(() => {
       if (onFinish) {
         onFinish();
       } else {
-        // If user is authenticated, open the normal AI chatbot interface directly
+        // If user is authenticated (known browser), open Miu chatbot directly; otherwise Auth page first
         if (user) {
-          navigate('/chat');
+          navigate('/chat', { replace: true });
         } else {
-          navigate('/login');
+          navigate('/login', { replace: true });
         }
       }
-    }, 1500);
+    }, 1200);
 
     return () => clearTimeout(timer);
-  }, [autoRedirect, navigate, onFinish, user]);
+  }, [autoRedirect, navigate, onFinish, user, isLoading]);
 
   const handleSkip = () => {
+    if (isLoading) return;
     if (onFinish) {
       onFinish();
     } else {
       if (user) {
-        navigate('/chat');
+        navigate('/chat', { replace: true });
       } else {
-        navigate('/login');
+        navigate('/login', { replace: true });
       }
     }
   };

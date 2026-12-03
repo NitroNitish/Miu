@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import {
   supabase,
   isSupabaseConfigured,
@@ -13,18 +13,54 @@ import { Profile, Connection, PartnerProfile } from '../types';
 import { initialPartnerProfile, initialUserProfile } from '../data/mockData';
 import { processProfilePicture } from '../utils/imageUtils';
 
+const KNOWN_BROWSER_KEY = 'miu_known_browser';
+const SESSION_ACTIVE_KEY = 'miu_session_active';
+
+const isBrowserRecognizedForUser = (userId?: string | null): boolean => {
+  if (!userId) return false;
+  try {
+    const activeTabUserId = sessionStorage.getItem(SESSION_ACTIVE_KEY);
+    if (activeTabUserId === userId) return true;
+
+    const raw = localStorage.getItem(KNOWN_BROWSER_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw);
+    return parsed?.userId === userId;
+  } catch {
+    return false;
+  }
+};
+
+const hasPersistentKnownBrowser = (userId?: string | null): boolean => {
+  if (!userId) return false;
+  try {
+    const raw = localStorage.getItem(KNOWN_BROWSER_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw);
+    return parsed?.userId === userId;
+  } catch {
+    return false;
+  }
+};
+
 interface AuthContextType {
   user: Profile | null;
   connection: Connection | null;
   partner: PartnerProfile;
   isLoading: boolean;
   isConfigured: boolean;
-  login: (username: string, password: string) => Promise<{ success: boolean; error?: string }>;
+  isKnownBrowser: boolean;
+  login: (
+    username: string,
+    password: string,
+    rememberBrowser?: boolean
+  ) => Promise<{ success: boolean; error?: string }>;
   register: (
     username: string,
     password: string,
     displayName: string,
-    avatarUrl?: string
+    avatarUrl?: string,
+    rememberBrowser?: boolean
   ) => Promise<{ success: boolean; error?: string }>;
   logout: () => Promise<void>;
   createInvitation: () => Promise<{
@@ -59,8 +95,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-        if (parsed.id === 'user-demo-1' || parsed.username === 'alexander') {
+        if (
+          parsed.id === 'user-demo-1' ||
+          parsed.username === 'alexander' ||
+          !isBrowserRecognizedForUser(parsed.id)
+        ) {
           localStorage.removeItem('miu_auth_user');
+          localStorage.removeItem('miu_connection');
           return null;
         }
         return parsed;
@@ -90,6 +131,56 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const [partner, setPartner] = useState<PartnerProfile>(initialPartnerProfile);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isKnownBrowser, setIsKnownBrowser] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem('miu_auth_user');
+      if (!saved) return false;
+      const parsed = JSON.parse(saved);
+      return hasPersistentKnownBrowser(parsed?.id);
+    } catch {
+      return false;
+    }
+  });
+
+  const isAuthActionRef = useRef<boolean>(false);
+  const pendingRememberRef = useRef<boolean>(true);
+
+  const recordBrowserTrust = useCallback((profile: Profile, rememberBrowser: boolean) => {
+    try {
+      sessionStorage.setItem(SESSION_ACTIVE_KEY, profile.id);
+      if (rememberBrowser) {
+        localStorage.setItem(
+          KNOWN_BROWSER_KEY,
+          JSON.stringify({
+            userId: profile.id,
+            username: profile.username,
+            trustedAt: new Date().toISOString(),
+          })
+        );
+        setIsKnownBrowser(true);
+      } else {
+        localStorage.removeItem(KNOWN_BROWSER_KEY);
+        setIsKnownBrowser(false);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  const clearBrowserAuthState = useCallback(() => {
+    setUser(null);
+    setConnection(null);
+    setPartner(initialPartnerProfile);
+    setIsKnownBrowser(false);
+    try {
+      localStorage.removeItem('miu_auth_user');
+      localStorage.removeItem('miu_connection');
+      localStorage.removeItem(KNOWN_BROWSER_KEY);
+      sessionStorage.removeItem(SESSION_ACTIVE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
 
   // Helper to construct PartnerProfile from DB Profile
   const buildPartnerProfile = useCallback((dbPartner: Partial<Profile>): PartnerProfile => {
@@ -184,6 +275,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setIsLoading(true);
 
       if (!isSupabaseConfigured) {
+        if (user && isBrowserRecognizedForUser(user.id)) {
+          try {
+            sessionStorage.setItem(SESSION_ACTIVE_KEY, user.id);
+          } catch {}
+          setIsKnownBrowser(hasPersistentKnownBrowser(user.id));
+        } else {
+          clearBrowserAuthState();
+        }
         setIsLoading(false);
         return;
       }
@@ -194,6 +293,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         } = await supabase.auth.getSession();
 
         if (session?.user) {
+          // Only bypass login if this browser is recognized (known browser or active tab session)
+          if (!isBrowserRecognizedForUser(session.user.id)) {
+            await supabase.auth.signOut();
+            clearBrowserAuthState();
+            return;
+          }
+
           const { data: profile } = await supabase
             .from('profiles')
             .select('*')
@@ -201,13 +307,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             .maybeSingle();
 
           if (profile) {
+            try {
+              sessionStorage.setItem(SESSION_ACTIVE_KEY, profile.id);
+            } catch {}
             setUser(profile);
+            setIsKnownBrowser(hasPersistentKnownBrowser(profile.id));
             localStorage.setItem('miu_auth_user', JSON.stringify(profile));
             await fetchConnection(profile.id);
+          } else {
+            clearBrowserAuthState();
           }
+        } else {
+          clearBrowserAuthState();
         }
       } catch (err) {
         console.error('Session init error:', err);
+        clearBrowserAuthState();
       } finally {
         setIsLoading(false);
       }
@@ -219,23 +334,33 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (isSupabaseConfigured) {
       const {
         data: { subscription },
-      } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      } = supabase.auth.onAuthStateChange(async (event, session) => {
         if (session?.user) {
+          const allowed =
+            isAuthActionRef.current ||
+            (event !== 'INITIAL_SESSION' && isBrowserRecognizedForUser(session.user.id)) ||
+            isBrowserRecognizedForUser(session.user.id);
+
+          if (!allowed) {
+            return;
+          }
+
           const { data: profile } = await supabase
             .from('profiles')
             .select('*')
             .eq('id', session.user.id)
             .maybeSingle();
+
           if (profile) {
+            if (isAuthActionRef.current) {
+              recordBrowserTrust(profile, pendingRememberRef.current);
+            }
             setUser(profile);
             localStorage.setItem('miu_auth_user', JSON.stringify(profile));
             fetchConnection(profile.id);
           }
-        } else {
-          setUser(null);
-          setConnection(null);
-          localStorage.removeItem('miu_auth_user');
-          localStorage.removeItem('miu_connection');
+        } else if (event === 'SIGNED_OUT') {
+          clearBrowserAuthState();
         }
       });
 
@@ -243,7 +368,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         subscription.unsubscribe();
       };
     }
-  }, [fetchConnection]);
+  }, [fetchConnection, clearBrowserAuthState, recordBrowserTrust]);
 
   // Keep connection in sync on window focus and via realtime channel
   useEffect(() => {
@@ -278,7 +403,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // LOGIN (Username + Password)
   const login = async (
     username: string,
-    password: string
+    password: string,
+    rememberBrowser = true
   ): Promise<{ success: boolean; error?: string }> => {
     const cleanUsername = username.trim();
     if (!cleanUsername || !password) {
@@ -295,11 +421,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         avatar_url: initialUserProfile.avatar,
         bio: 'Private by design.',
       };
+      recordBrowserTrust(demoUser, rememberBrowser);
       setUser(demoUser);
       localStorage.setItem('miu_auth_user', JSON.stringify(demoUser));
       fetchConnection(demoUser.id);
       return { success: true };
     }
+
+    isAuthActionRef.current = true;
+    pendingRememberRef.current = rememberBrowser;
 
     try {
       const syntheticEmail = usernameToSyntheticEmail(cleanUsername);
@@ -329,6 +459,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return { success: false, error: 'Could not load profile for this account.' };
       }
 
+      recordBrowserTrust(profile, rememberBrowser);
       setUser(profile);
       localStorage.setItem('miu_auth_user', JSON.stringify(profile));
       await fetchConnection(profile.id);
@@ -337,6 +468,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Login failed';
       return { success: false, error: msg };
+    } finally {
+      isAuthActionRef.current = false;
     }
   };
 
@@ -345,7 +478,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     username: string,
     password: string,
     displayName: string,
-    avatarUrl?: string
+    avatarUrl?: string,
+    rememberBrowser = true
   ): Promise<{ success: boolean; error?: string }> => {
     const cleanUsername = username.trim();
     const normalized = normalizeUsername(cleanUsername);
@@ -370,11 +504,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         avatar_url: avatarUrl || initialUserProfile.avatar,
         bio: 'Private by design.',
       };
+      recordBrowserTrust(demoUser, rememberBrowser);
       setUser(demoUser);
       localStorage.setItem('miu_auth_user', JSON.stringify(demoUser));
       fetchConnection(demoUser.id);
       return { success: true };
     }
+
+    isAuthActionRef.current = true;
+    pendingRememberRef.current = rememberBrowser;
 
     try {
       // 1. Check if username is already taken
@@ -397,7 +535,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       if (!rpcErr && rpcData?.success) {
         // Automatically sign in now that user is in auth.users
-        const loginRes = await login(cleanUsername, password);
+        const loginRes = await login(cleanUsername, password, rememberBrowser);
         if (loginRes.success && avatarUrl) {
           await supabase
             .from('profiles')
@@ -452,16 +590,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         console.error('Profile insertion error:', insertErr);
       }
 
+      recordBrowserTrust(newProfile, rememberBrowser);
       setUser(newProfile);
       localStorage.setItem('miu_auth_user', JSON.stringify(newProfile));
 
       // Sign in to establish active session
-      await login(cleanUsername, password);
+      await login(cleanUsername, password, rememberBrowser);
 
       return { success: true };
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Registration failed';
       return { success: false, error: msg };
+    } finally {
+      isAuthActionRef.current = false;
     }
   };
 
@@ -470,10 +611,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (isSupabaseConfigured) {
       await supabase.auth.signOut();
     }
-    setUser(null);
-    setConnection(null);
-    localStorage.removeItem('miu_auth_user');
-    localStorage.removeItem('miu_connection');
+    clearBrowserAuthState();
     // Clear temporary local chat cache
     localStorage.removeItem('miu_messages');
   };
@@ -772,6 +910,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         partner,
         isLoading,
         isConfigured: isSupabaseConfigured,
+        isKnownBrowser,
         login,
         register,
         logout,

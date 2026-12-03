@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Menu,
   MessageCircle,
@@ -11,8 +12,11 @@ import {
   Trash2,
   X,
   Clock,
+  LogOut,
+  User as UserIcon,
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
+import { useAuth } from '../../context/AuthContext';
 import { askGemini } from '../../lib/gemini';
 
 export interface AiChatMessage {
@@ -33,9 +37,11 @@ interface AiChatbotProps {
   onTriggerSecretCommand: () => void;
 }
 
-const AI_STORAGE_KEY = 'miu_ai_chat_history';
-const AI_SESSIONS_KEY = 'miu_recent_chat_sessions';
-const AI_CURRENT_SESSION_KEY = 'miu_current_session_id';
+const getAiStorageKeys = (userId?: string) => ({
+  historyKey: userId ? `miu_ai_chat_history_${userId}` : 'miu_ai_chat_history',
+  sessionsKey: userId ? `miu_recent_chat_sessions_${userId}` : 'miu_recent_chat_sessions',
+  currentSessionKey: userId ? `miu_current_session_id_${userId}` : 'miu_current_session_id',
+});
 
 // Default starter sessions
 const DEFAULT_SESSIONS: ChatSession[] = [
@@ -129,7 +135,11 @@ const EXPLORE_ROW_2 = [
 ];
 
 export const AiChatbot: React.FC<AiChatbotProps> = ({ onTriggerSecretCommand }) => {
+  const navigate = useNavigate();
   const { isDark, setThemeMode } = useTheme();
+  const { user, logout, isKnownBrowser } = useAuth();
+  const storageKeys = getAiStorageKeys(user?.id);
+
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [showRecentChats, setShowRecentChats] = useState(false);
@@ -258,28 +268,40 @@ export const AiChatbot: React.FC<AiChatbotProps> = ({ onTriggerSecretCommand }) 
   // Track the active session ID so all questions in the same chat stay within that session
   const [currentSessionId, setCurrentSessionId] = useState<string | null>(() => {
     try {
-      return localStorage.getItem(AI_CURRENT_SESSION_KEY) || null;
+      return localStorage.getItem(storageKeys.currentSessionKey) || null;
     } catch {
       return null;
     }
   });
 
-  // Saved recent chat sessions list
+  // Saved recent chat sessions list (scoped per user)
   const [sessions, setSessions] = useState<ChatSession[]>(() => {
     try {
-      const saved = localStorage.getItem(AI_SESSIONS_KEY);
+      const saved = localStorage.getItem(storageKeys.sessionsKey);
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+      // One-time migration from legacy unscoped AI chats if present
+      if (user?.id && !localStorage.getItem('miu_ai_legacy_migrated')) {
+        const legacy = localStorage.getItem('miu_recent_chat_sessions');
+        if (legacy) {
+          const parsedLegacy = JSON.parse(legacy);
+          if (Array.isArray(parsedLegacy) && parsedLegacy.length > 0) {
+            localStorage.setItem(storageKeys.sessionsKey, legacy);
+            localStorage.setItem('miu_ai_legacy_migrated', user.id);
+            return parsedLegacy;
+          }
+        }
       }
     } catch {}
     return DEFAULT_SESSIONS;
   });
 
-  // Current active conversation messages
+  // Current active conversation messages (scoped per user)
   const [messages, setMessages] = useState<AiChatMessage[]>(() => {
     try {
-      const saved = localStorage.getItem(AI_STORAGE_KEY);
+      const saved = localStorage.getItem(storageKeys.historyKey);
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) return parsed;
@@ -288,27 +310,47 @@ export const AiChatbot: React.FC<AiChatbotProps> = ({ onTriggerSecretCommand }) 
     return [];
   });
 
+  const activeUserIdRef = useRef<string | undefined>(user?.id);
+
+  // Reload AI chats whenever logged-in user switches
   useEffect(() => {
+    if (activeUserIdRef.current === user?.id) return;
+    activeUserIdRef.current = user?.id;
+    const nextKeys = getAiStorageKeys(user?.id);
     try {
-      localStorage.setItem(AI_STORAGE_KEY, JSON.stringify(messages));
-    } catch {}
-  }, [messages]);
+      const savedSess = localStorage.getItem(nextKeys.sessionsKey);
+      setSessions(savedSess ? JSON.parse(savedSess) : DEFAULT_SESSIONS);
+      const savedHist = localStorage.getItem(nextKeys.historyKey);
+      setMessages(savedHist ? JSON.parse(savedHist) : []);
+      setCurrentSessionId(localStorage.getItem(nextKeys.currentSessionKey) || null);
+    } catch {
+      setSessions(DEFAULT_SESSIONS);
+      setMessages([]);
+      setCurrentSessionId(null);
+    }
+  }, [user?.id]);
 
   useEffect(() => {
     try {
-      localStorage.setItem(AI_SESSIONS_KEY, JSON.stringify(sessions));
+      localStorage.setItem(storageKeys.historyKey, JSON.stringify(messages));
     } catch {}
-  }, [sessions]);
+  }, [messages, storageKeys.historyKey]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(storageKeys.sessionsKey, JSON.stringify(sessions));
+    } catch {}
+  }, [sessions, storageKeys.sessionsKey]);
 
   useEffect(() => {
     try {
       if (currentSessionId) {
-        localStorage.setItem(AI_CURRENT_SESSION_KEY, currentSessionId);
+        localStorage.setItem(storageKeys.currentSessionKey, currentSessionId);
       } else {
-        localStorage.removeItem(AI_CURRENT_SESSION_KEY);
+        localStorage.removeItem(storageKeys.currentSessionKey);
       }
     } catch {}
-  }, [currentSessionId]);
+  }, [currentSessionId, storageKeys.currentSessionKey]);
 
   useEffect(() => {
     if (messages.length > 0) {
@@ -499,8 +541,8 @@ export const AiChatbot: React.FC<AiChatbotProps> = ({ onTriggerSecretCommand }) 
     setMessages([]);
     setCurrentSessionId(null);
     try {
-      localStorage.removeItem(AI_STORAGE_KEY);
-      localStorage.removeItem(AI_CURRENT_SESSION_KEY);
+      localStorage.removeItem(storageKeys.historyKey);
+      localStorage.removeItem(storageKeys.currentSessionKey);
     } catch {}
     setShowRecentChats(false);
   };
@@ -524,9 +566,9 @@ export const AiChatbot: React.FC<AiChatbotProps> = ({ onTriggerSecretCommand }) 
     setMessages([]);
     setCurrentSessionId(null);
     try {
-      localStorage.removeItem(AI_SESSIONS_KEY);
-      localStorage.removeItem(AI_STORAGE_KEY);
-      localStorage.removeItem(AI_CURRENT_SESSION_KEY);
+      localStorage.removeItem(storageKeys.sessionsKey);
+      localStorage.removeItem(storageKeys.historyKey);
+      localStorage.removeItem(storageKeys.currentSessionKey);
     } catch {}
     setShowRecentChats(false);
   };
@@ -882,7 +924,7 @@ export const AiChatbot: React.FC<AiChatbotProps> = ({ onTriggerSecretCommand }) 
               </button>
 
               {/* List of Recent Sessions */}
-              <div className="space-y-1.5 overflow-y-auto max-h-[calc(100vh-250px)] no-scrollbar">
+              <div className="space-y-1.5 overflow-y-auto max-h-[calc(100vh-360px)] no-scrollbar">
                 {sessions.length === 0 ? (
                   <p className="text-xs text-neutral-400 text-center py-6">
                     No recent conversations
@@ -922,6 +964,54 @@ export const AiChatbot: React.FC<AiChatbotProps> = ({ onTriggerSecretCommand }) 
 
             {/* Drawer Footer Actions */}
             <div className="pt-3 border-t border-[#EEEEEC] dark:border-[#2C2E35] space-y-2">
+              {user && (
+                <div className="flex items-center justify-between gap-2 p-2 rounded-xl bg-neutral-100/80 dark:bg-neutral-800/60 border border-[#EEEEEC] dark:border-[#2C2E35]">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowRecentChats(false);
+                      navigate('/profile');
+                    }}
+                    className="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer hover:opacity-85 transition-opacity"
+                    title="View profile & account settings"
+                  >
+                    <div className="w-8 h-8 rounded-full overflow-hidden bg-[#A99BCB]/20 dark:bg-[#B6A4DC]/20 text-[#171717] dark:text-[#F5F5F5] flex items-center justify-center shrink-0 text-xs font-bold">
+                      {user.avatar_url ? (
+                        <img
+                          src={user.avatar_url}
+                          alt={user.display_name || user.username}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <UserIcon className="w-4 h-4 text-[#A99BCB] dark:text-[#B6A4DC]" />
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-[#171717] dark:text-[#F5F5F5] truncate">
+                        {user.display_name || user.username}
+                      </p>
+                      <p className="text-[10px] text-neutral-500 dark:text-neutral-400 truncate">
+                        @{user.username}{isKnownBrowser ? ' • Trusted browser' : ''}
+                      </p>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      setShowRecentChats(false);
+                      await logout();
+                      navigate('/login', { replace: true });
+                    }}
+                    className="p-2 rounded-lg text-neutral-500 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer shrink-0"
+                    title="Log out"
+                    aria-label="Log out"
+                  >
+                    <LogOut className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
+
               <button
                 type="button"
                 onClick={() => setThemeMode(isDark ? 'light' : 'dark')}
