@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Camera, Image, Send, X, Trash2, Reply, AlertCircle, Loader2, Heart } from 'lucide-react';
+import { Camera, Mic, Image, Send, X, Trash2, Reply, AlertCircle, Loader2, Heart } from 'lucide-react';
 import { AttachmentSheet } from './AttachmentSheet';
 import { CameraCaptureModal } from './CameraCaptureModal';
 import { Message } from '../../types';
@@ -625,18 +625,18 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
                 </button>
               ) : (
                 <div
-                  className={`flex items-center gap-1 sm:gap-2 shrink-0 ml-1 ${
-                    isMonthsaryTheme ? 'text-[#E8A6B6]' : 'text-white'
+                  className={`flex items-center gap-1 sm:gap-1.5 shrink-0 ml-1 ${
+                    isMonthsaryTheme ? 'text-[#E8A6B6]' : 'text-neutral-300'
                   }`}
                 >
-                  {/* Gallery */}
+                  {/* Secondary Gallery Action inside Pill */}
                   <button
                     type="button"
                     onClick={() => !isUploadingMedia && galleryInputRef.current?.click()}
                     disabled={isUploadingMedia}
                     aria-label="Gallery photo"
-                    className={`p-1 sm:p-1.5 hover:opacity-80 active:scale-95 transition-all cursor-pointer disabled:opacity-50 ${
-                      isMonthsaryTheme ? 'text-[#E8A6B6] hover:text-[#FFF1F3]' : 'text-white'
+                    className={`p-1.5 rounded-full hover:opacity-85 active:scale-95 transition-all cursor-pointer disabled:opacity-50 ${
+                      isMonthsaryTheme ? 'text-[#D696A6] hover:text-[#FFF1F3]' : 'text-neutral-300 hover:text-white'
                     }`}
                     title={isUploadingMedia ? 'Sending photos...' : 'Send image (select up to 3)'}
                   >
@@ -653,6 +653,23 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
                 </div>
               )}
             </div>
+
+            {/* Elevated Right Voice Note Button (Distinct visual hierarchy when input is empty) */}
+            {!hasText && (
+              <button
+                type="button"
+                onClick={startRecording}
+                aria-label="Record voice note"
+                title="Tap to record voice note"
+                className={`w-[38px] h-[38px] sm:w-[40px] sm:h-[40px] rounded-full flex items-center justify-center shrink-0 active:scale-95 transition-all cursor-pointer relative ${
+                  isMonthsaryTheme
+                    ? 'bg-[#4E1020] hover:bg-[#66162B] border border-[#D65A78]/50 text-[#FAD0DA] shadow-[0_3px_14px_rgba(214,90,120,0.28)]'
+                    : 'bg-[#2B2638] hover:bg-[#38314A] border border-[#B6A4DC]/50 text-[#D9CCF5] shadow-[0_3px_14px_rgba(182,164,220,0.22)]'
+                }`}
+              >
+                <Mic className="w-[19px] h-[19px] sm:w-[20px] sm:h-[20px] stroke-[2.1]" />
+              </button>
+            )}
           </>
         )}
       </div>
