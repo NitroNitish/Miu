@@ -48,38 +48,38 @@ export const MonthsarySurpriseModal: React.FC<MonthsarySurpriseModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="monthsary-surprise-title"
-      className={`fixed inset-0 z-[100] flex items-center justify-center p-5 select-none bg-[#2A0914]/90 backdrop-blur-md ${
+      className={`fixed inset-0 z-[100] flex items-center justify-center p-5 select-none monthsary-heart-wallpaper ${
         isClosing ? 'animate-surprise-out' : 'animate-surprise-in'
       }`}
     >
-      {/* Subtle Ambient Rose Glow & Calm Floating Hearts */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[340px] h-[340px] rounded-full bg-[#B84768]/20 blur-3xl" />
+      {/* Rich Velvet Vignette & Calm Floating Hearts */}
+      <div className="absolute inset-0 bg-black/40 backdrop-blur-[3px] overflow-hidden pointer-events-none">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[360px] h-[360px] rounded-full bg-[#6B1224]/30 blur-3xl" />
         <Heart
-          className="absolute top-[16%] left-[14%] w-5 h-5 text-[#F6D6DE] fill-[#F6D6DE] animate-monthsary-float"
+          className="absolute top-[16%] left-[14%] w-5 h-5 text-[#D88498] fill-[#6B1426] animate-monthsary-float"
           style={{ animationDelay: '0s' }}
         />
         <Heart
-          className="absolute top-[22%] right-[16%] w-4 h-4 text-[#E89EB2] fill-[#E89EB2] animate-monthsary-float"
+          className="absolute top-[22%] right-[16%] w-4 h-4 text-[#F2B6C4] fill-[#8A1B33] animate-monthsary-float"
           style={{ animationDelay: '1.8s' }}
         />
         <Heart
-          className="absolute bottom-[18%] left-[20%] w-4 h-4 text-[#E89EB2] fill-[#E89EB2] animate-monthsary-float"
+          className="absolute bottom-[18%] left-[20%] w-4 h-4 text-[#F2B6C4] fill-[#8A1B33] animate-monthsary-float"
           style={{ animationDelay: '3.1s' }}
         />
         <Heart
-          className="absolute bottom-[15%] right-[15%] w-5 h-5 text-[#F6D6DE] fill-[#F6D6DE] animate-monthsary-float"
+          className="absolute bottom-[15%] right-[15%] w-5 h-5 text-[#D88498] fill-[#6B1426] animate-monthsary-float"
           style={{ animationDelay: '0.9s' }}
         />
       </div>
 
-      {/* Main Luxury Cream & Blush Card */}
+      {/* Main Dark Velvet Burgundy Card */}
       <div
-        className={`relative w-full max-w-[380px] rounded-[28px] bg-[#FFF8F6] border border-[#F0C8D4] shadow-[0_24px_60px_rgba(24,4,12,0.55)] p-2 z-10 ${
+        className={`relative w-full max-w-[380px] rounded-[28px] bg-[#24050D]/95 border border-[#5D1829] shadow-[0_24px_70px_rgba(0,0,0,0.85)] p-2 z-10 ${
           isClosing ? 'animate-surprise-card-out' : 'animate-surprise-card-in'
         }`}
       >
-        <div className="relative rounded-[22px] border border-[#EBC0CD]/65 bg-gradient-to-b from-[#FFFDFC] to-[#FFF2F5] px-6 py-7 flex flex-col items-center text-center overflow-hidden">
+        <div className="relative rounded-[22px] border border-[#47101E] bg-gradient-to-b from-[#2A0610] via-[#20040B] to-[#170207] px-6 py-7 flex flex-col items-center text-center overflow-hidden">
           {/* Subtle Close / Dismiss Button */}
           <button
             type="button"
@@ -87,56 +87,57 @@ export const MonthsarySurpriseModal: React.FC<MonthsarySurpriseModalProps> = ({
             disabled={isSubmitting}
             aria-label="Dismiss surprise"
             title="Close"
-            className="absolute top-3.5 right-3.5 w-8 h-8 rounded-full flex items-center justify-center text-[#9A6073] hover:text-[#6D1B36] hover:bg-[#F7DCE4]/70 transition-colors cursor-pointer"
+            className="absolute top-3.5 right-3.5 w-8 h-8 rounded-full flex items-center justify-center text-[#C48292] hover:text-[#FFF0F3] hover:bg-[#3E0D19] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
 
           {/* Romantic Intertwined Hearts Artwork */}
           <div className="relative mb-5 mt-1 flex items-center justify-center">
-            <div className="w-24 h-24 rounded-full bg-[#FBE8EE] border border-[#F2CAD6] flex items-center justify-center shadow-inner">
+            <div className="w-24 h-24 rounded-full bg-[#380A16] border border-[#6E1F32] flex items-center justify-center shadow-[inset_0_0_24px_rgba(0,0,0,0.5)]">
               <svg
                 viewBox="0 0 96 96"
                 className="w-16 h-16"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
               >
-                {/* Delicate botanical ring */}
                 <circle
                   cx="48"
                   cy="48"
                   r="38"
-                  stroke="#D98CA3"
+                  stroke="#9E3952"
                   strokeWidth="1"
                   strokeDasharray="3 4"
                   opacity="0.7"
                 />
-                {/* Back soft blush heart */}
+                {/* Back blush heart */}
                 <path
                   d="M54 31c-4.2 0-7.7 2.4-9.3 5.8C43.1 33.4 39.6 31 35.4 31 29.5 31 25 35.7 25 41.6c0 10.1 13.7 18.8 19.7 24.4 6-5.6 19.7-14.3 19.7-24.4C64.4 35.7 59.9 31 54 31z"
                   fill="#F3B8C8"
+                  fillOpacity="0.88"
                   transform="translate(8, -2) rotate(8 48 48)"
                 />
-                {/* Front deep burgundy heart */}
+                {/* Front rich crimson burgundy heart */}
                 <path
                   d="M48 34.5c-3.4-4-9.8-3.8-13.1.4-2.8 3.6-2.4 8.9 1.2 12.6L48 59.6l11.9-12.1c3.6-3.7 4-9 1.2-12.6-3.3-4.2-9.7-4.4-13.1-.4z"
-                  fill="#7A1F3D"
+                  fill="#8C1832"
+                  stroke="#F7CFD9"
+                  strokeOpacity="0.35"
+                  strokeWidth="1"
                 />
-                {/* Highlight glint */}
                 <path
                   d="M39.5 39.5c-1.2 1.1-1.8 2.6-1.5 4.2"
-                  stroke="#FFF8F6"
+                  stroke="#FFF3F5"
                   strokeWidth="1.8"
                   strokeLinecap="round"
                   opacity="0.85"
                 />
-                {/* Minimal sparkles */}
-                <circle cx="24" cy="30" r="1.8" fill="#B84768" />
-                <circle cx="72" cy="33" r="1.5" fill="#7A1F3D" />
-                <circle cx="68" cy="66" r="1.8" fill="#D98CA3" />
+                <circle cx="24" cy="30" r="1.8" fill="#F2B6C4" />
+                <circle cx="72" cy="33" r="1.5" fill="#D86A85" />
+                <circle cx="68" cy="66" r="1.8" fill="#F2B6C4" />
               </svg>
             </div>
-            <span className="absolute -bottom-1.5 px-2.5 py-0.5 rounded-full bg-[#6D1B36] text-[#FFF8F6] text-[9.5px] font-semibold tracking-[0.14em] uppercase shadow-xs flex items-center gap-1">
+            <span className="absolute -bottom-1.5 px-2.5 py-0.5 rounded-full bg-[#7A152C] border border-[#A6334D]/60 text-[#FFF2F4] text-[9.5px] font-semibold tracking-[0.14em] uppercase shadow-sm flex items-center gap-1">
               <Sparkles className="w-2.5 h-2.5 text-[#F6D6DE]" />
               <span>3 Months</span>
             </span>
@@ -146,26 +147,26 @@ export const MonthsarySurpriseModal: React.FC<MonthsarySurpriseModalProps> = ({
           <h2
             id="monthsary-surprise-title"
             style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
-            className="text-[26px] sm:text-[28px] font-bold tracking-tight text-[#4A1326] leading-tight mt-1"
+            className="text-[26px] sm:text-[28px] font-bold tracking-tight text-[#FFF2F4] leading-tight mt-1"
           >
             {surprise.title || 'Happy 3 Months of Us'}
           </h2>
 
           {/* Delicate Divider */}
           <div className="flex items-center justify-center gap-2 my-3 w-32">
-            <div className="h-[1px] flex-1 bg-[#E5B8C6]" />
-            <Heart className="w-3 h-3 text-[#B84768] fill-[#B84768]" />
-            <div className="h-[1px] flex-1 bg-[#E5B8C6]" />
+            <div className="h-[1px] flex-1 bg-[#6E2235]" />
+            <Heart className="w-3 h-3 text-[#E26D89] fill-[#E26D89]" />
+            <div className="h-[1px] flex-1 bg-[#6E2235]" />
           </div>
 
           {/* Warm Romantic Note */}
-          <p className="text-[13.5px] leading-relaxed text-[#7A4456] max-w-[290px]">
+          <p className="text-[13.5px] leading-relaxed text-[#E7BAC6] max-w-[290px]">
             {surprise.subtitle ||
               'Ninety days of little laughs, quiet moments, and choosing each other every single day.'}
           </p>
 
-          <p className="mt-2.5 text-[11.5px] font-medium text-[#A4677A] italic">
-            A little 24-hour celebration just for you &amp; {partnerName}
+          <p className="mt-2.5 text-[11.5px] font-medium text-[#B87788] italic">
+            A 24-hour romantic space just for you &amp; {partnerName}
           </p>
 
           {/* Primary Open Surprise Button */}
@@ -173,7 +174,7 @@ export const MonthsarySurpriseModal: React.FC<MonthsarySurpriseModalProps> = ({
             type="button"
             onClick={handleOpen}
             disabled={isSubmitting || isClosing}
-            className="mt-6 w-full py-3.5 px-5 rounded-2xl bg-[#6D1B36] hover:bg-[#7D2240] active:scale-[0.98] text-[#FFF8F6] font-semibold text-sm tracking-wide shadow-[0_8px_24px_rgba(109,27,54,0.28)] transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60"
+            className="mt-6 w-full py-3.5 px-5 rounded-2xl bg-[#841830] hover:bg-[#991F3B] active:scale-[0.98] border border-[#C9516D]/45 text-[#FFF5F7] font-semibold text-sm tracking-wide shadow-[0_10px_28px_rgba(132,24,48,0.45)] transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60"
           >
             {isSubmitting ? (
               <>
@@ -182,7 +183,7 @@ export const MonthsarySurpriseModal: React.FC<MonthsarySurpriseModalProps> = ({
               </>
             ) : (
               <>
-                <Heart className="w-4 h-4 fill-[#F6D6DE] text-[#F6D6DE]" />
+                <Heart className="w-4 h-4 fill-[#F9D0DA] text-[#F9D0DA]" />
                 <span>Open Your Surprise</span>
               </>
             )}

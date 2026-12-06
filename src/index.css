@@ -234,14 +234,15 @@
   animation: pageSlideInLeft 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Monthsary Romantic Wallpaper & Subtle Animations */
+/* Monthsary Romantic Wallpaper & Subtle Animations (Dark Oxblood Concentric Hearts) */
 .monthsary-heart-wallpaper {
-  background-color: #FFF8F6;
+  background-color: #160205;
   background-image:
-    radial-gradient(circle at 18% 12%, rgba(246, 214, 222, 0.55) 0%, rgba(255, 248, 246, 0) 48%),
-    radial-gradient(circle at 84% 82%, rgba(232, 158, 178, 0.32) 0%, rgba(255, 248, 246, 0) 52%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M18 19.5c-1.8-2.2-5.2-2-6.7.3-1.3 2-.8 4.7 1.1 6.5L18 31.2l5.6-4.9c1.9-1.8 2.4-4.5 1.1-6.5-1.5-2.3-4.9-2.5-6.7-.3z' fill='none' stroke='%239D3153' stroke-opacity='0.075' stroke-width='1.15'/%3E%3Cpath d='M48 48.5c-1.1-1.4-3.3-1.2-4.2.2-.8 1.2-.5 2.9.7 4L48 55.8l3.5-3.1c1.2-1.1 1.5-2.8.7-4-.9-1.4-3.1-1.6-4.2-.2z' fill='%23B84768' fill-opacity='0.05'/%3E%3Ccircle cx='49' cy='16' r='1.1' fill='%239D3153' fill-opacity='0.07'/%3E%3Ccircle cx='15' cy='50' r='1' fill='%239D3153' fill-opacity='0.06'/%3E%3C/svg%3E");
-  background-size: auto, auto, 64px 64px;
+    radial-gradient(circle at center, rgba(46, 5, 11, 0.15) 0%, rgba(16, 1, 4, 0.72) 82%, rgba(10, 0, 2, 0.92) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 600' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='400' height='600' fill='%23180205'/%3E%3Cg transform='translate(200,300)'%3E%3Cpath d='M0 230 C-150 115 -340 15 -340 -145 C-340 -240 -260 -305 -170 -305 C-100 -305 -38 -260 0 -195 C38 -260 100 -305 170 -305 C260 -305 340 -240 340 -145 C340 15 150 115 0 230 Z' fill='%23250409'/%3E%3Cpath d='M0 195 C-128 96 -290 12 -290 -122 C-290 -203 -222 -260 -145 -260 C-85 -260 -32 -221 0 -166 C32 -221 85 -260 145 -260 C222 -260 290 -203 290 -122 C290 12 128 96 0 195 Z' fill='%23190306'/%3E%3Cpath d='M0 160 C-105 78 -240 10 -240 -100 C-240 -167 -183 -214 -120 -214 C-70 -214 -27 -182 0 -136 C27 -182 70 -214 120 -214 C183 -214 240 -167 240 -100 C240 10 105 78 0 160 Z' fill='%2333060C'/%3E%3Cpath d='M0 128 C-84 62 -192 8 -192 -80 C-192 -134 -147 -171 -96 -171 C-56 -171 -21 -145 0 -109 C21 -145 56 -171 96 -171 C147 -171 192 -134 192 -80 C192 8 84 62 0 128 Z' fill='%231D0307'/%3E%3Cpath d='M0 98 C-65 47 -148 6 -148 -61 C-148 -103 -113 -132 -74 -132 C-43 -132 -16 -112 0 -84 C16 -112 43 -132 74 -132 C113 -132 148 -103 148 -61 C148 6 65 47 0 98 Z' fill='%23430912'/%3E%3Cpath d='M0 72 C-48 34 -108 4 -108 -45 C-108 -75 -83 -96 -54 -96 C-31 -96 -12 -82 0 -61 C12 -82 31 -96 54 -96 C83 -96 108 -75 108 -45 C108 4 48 34 0 72 Z' fill='%2324040A'/%3E%3Cpath d='M0 49 C-32 23 -74 3 -74 -30 C-74 -51 -56 -66 -37 -66 C-21 -66 -8 -56 0 -42 C8 -56 21 -66 37 -66 C56 -66 74 -51 74 -30 C74 3 32 23 0 49 Z' fill='%23530D17'/%3E%3Cpath d='M0 29 C-19 14 -44 2 -44 -18 C-44 -31 -34 -39 -22 -39 C-13 -39 -5 -33 0 -25 C5 -33 13 -39 22 -39 C34 -39 44 -31 44 -18 C44 2 19 14 0 29 Z' fill='%232A050C'/%3E%3Cpath d='M0 14 C-9 7 -22 1 -22 -9 C-22 -15 -17 -19 -11 -19 C-6 -19 -2 -16 0 -12 C2 -16 6 -19 11 -19 C17 -19 22 -15 22 -9 C22 1 9 7 0 14 Z' fill='%2363121F'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: cover, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
 }
 
 @keyframes monthsaryGentleFloat {

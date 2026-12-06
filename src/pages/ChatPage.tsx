@@ -706,7 +706,7 @@ export const ChatPage: React.FC = () => {
     <div
       style={{ height: viewportHeight ? `${viewportHeight}px` : '100dvh' }}
       className={`w-full max-h-[100dvh] flex flex-col items-center overflow-hidden relative transition-colors duration-500 ${
-        isMonthsaryTheme ? 'bg-[#320C1A] text-[#4A1326]' : 'bg-[#000000] text-white'
+        isMonthsaryTheme ? 'bg-[#0C0103] text-[#FFF1F3]' : 'bg-[#000000] text-white'
       }`}
     >
       {/* Background / App Switcher Privacy Shield */}
@@ -725,7 +725,7 @@ export const ChatPage: React.FC = () => {
       <div
         className={`w-full max-w-[751px] flex-1 min-h-0 flex flex-col relative border-x overflow-hidden shadow-2xl transition-colors duration-500 ${
           isMonthsaryTheme
-            ? 'monthsary-heart-wallpaper border-[#EED0D9]'
+            ? 'monthsary-heart-wallpaper border-[#3D0D17]'
             : 'bg-[#000000] border-[#1A1A1A]/40'
         }`}
       >
@@ -733,19 +733,19 @@ export const ChatPage: React.FC = () => {
         {isMonthsaryTheme && (
           <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
             <Heart
-              className="absolute top-[18%] left-[7%] w-4 h-4 text-[#C95E7E] fill-[#F6D6DE] animate-monthsary-float"
+              className="absolute top-[18%] left-[7%] w-4 h-4 text-[#D87A91]/40 fill-[#7D172D]/40 animate-monthsary-float"
               style={{ animationDelay: '0s' }}
             />
             <Heart
-              className="absolute top-[38%] right-[8%] w-3.5 h-3.5 text-[#9D3153] fill-[#F3C8D5] animate-monthsary-float"
+              className="absolute top-[38%] right-[8%] w-3.5 h-3.5 text-[#F2B6C4]/35 fill-[#6B1325]/45 animate-monthsary-float"
               style={{ animationDelay: '2.1s' }}
             />
             <Heart
-              className="absolute bottom-[28%] left-[10%] w-3.5 h-3.5 text-[#B84768] fill-[#F6D6DE] animate-monthsary-float"
+              className="absolute bottom-[28%] left-[10%] w-3.5 h-3.5 text-[#D87A91]/40 fill-[#7D172D]/40 animate-monthsary-float"
               style={{ animationDelay: '4s' }}
             />
             <Heart
-              className="absolute bottom-[19%] right-[12%] w-4 h-4 text-[#C95E7E] fill-[#F3C8D5] animate-monthsary-float"
+              className="absolute bottom-[19%] right-[12%] w-4 h-4 text-[#F2B6C4]/35 fill-[#6B1325]/45 animate-monthsary-float"
               style={{ animationDelay: '1.3s' }}
             />
           </div>
@@ -782,12 +782,12 @@ export const ChatPage: React.FC = () => {
           {isLoadingOlder && (
             <div
               className={`py-2.5 flex items-center justify-center gap-2 text-xs select-none animate-fade-in shrink-0 ${
-                isMonthsaryTheme ? 'text-[#8C4B61]' : 'text-neutral-400'
+                isMonthsaryTheme ? 'text-[#C98C9B]' : 'text-neutral-400'
               }`}
             >
               <div
                 className={`w-3.5 h-3.5 border-2 border-t-transparent rounded-full animate-spin ${
-                  isMonthsaryTheme ? 'border-[#9D3153]' : 'border-[#B6A4DC]'
+                  isMonthsaryTheme ? 'border-[#E57391]' : 'border-[#B6A4DC]'
                 }`}
               />
               <span>Loading older messages...</span>
@@ -799,7 +799,9 @@ export const ChatPage: React.FC = () => {
             <div className="flex flex-col items-center justify-center my-5 text-center select-none animate-fade-in shrink-0">
               <div
                 className={`w-[74px] h-[74px] rounded-full overflow-hidden border-2 mb-2 relative ${
-                  isMonthsaryTheme ? 'border-[#D97A96] shadow-sm' : 'border-neutral-800'
+                  isMonthsaryTheme
+                    ? 'border-[#9E324B] shadow-[0_0_24px_rgba(158,50,75,0.35)]'
+                    : 'border-neutral-800'
                 }`}
               >
                 <img
@@ -810,14 +812,14 @@ export const ChatPage: React.FC = () => {
               </div>
               <h3
                 className={`text-[16.5px] font-semibold tracking-tight ${
-                  isMonthsaryTheme ? 'text-[#4A1326]' : 'text-white'
+                  isMonthsaryTheme ? 'text-[#FFF1F3]' : 'text-white'
                 }`}
               >
                 {partner.name}
               </h3>
               <p
                 className={`text-[12px] mt-0.5 ${
-                  isMonthsaryTheme ? 'text-[#8C4B61]' : 'text-[#737373]'
+                  isMonthsaryTheme ? 'text-[#C98C9B]' : 'text-[#737373]'
                 }`}
               >
                 {isMonthsaryTheme ? '3 Months of Us • Magic Layer' : 'Magic Layer • End-to-end encrypted'}
@@ -825,11 +827,11 @@ export const ChatPage: React.FC = () => {
               <div
                 className={`mt-3 px-3.5 py-1 rounded-full text-[11px] font-medium flex items-center gap-1.5 ${
                   isMonthsaryTheme
-                    ? 'bg-[#F9E3E9] border border-[#EDC7D3] text-[#7A1F3D]'
+                    ? 'bg-[#2B0710]/90 border border-[#5B1A2B] text-[#F7C6D2]'
                     : 'bg-[#1A1A1A] text-[#8E8E8E]'
                 }`}
               >
-                {isMonthsaryTheme && <Heart className="w-3 h-3 fill-[#9D3153] text-[#9D3153]" />}
+                {isMonthsaryTheme && <Heart className="w-3 h-3 fill-[#E57391] text-[#E57391]" />}
                 <span>{isMonthsaryTheme ? 'Happy 3 Monthsary ♡' : 'Beginning of conversation'}</span>
               </div>
             </div>
@@ -838,12 +840,12 @@ export const ChatPage: React.FC = () => {
           {/* Subtle Monthsary Milestone Ribbon when conversation has scrolled history */}
           {isMonthsaryTheme && !isInitialLoading && (
             <div className="my-2 flex items-center justify-center gap-2 select-none shrink-0">
-              <div className="h-[1px] w-10 bg-[#E8BCC9]" />
-              <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#FFFDFC]/90 border border-[#EDC7D3] text-[10.5px] font-semibold tracking-wide text-[#7A1F3D] shadow-2xs">
-                <Heart className="w-2.5 h-2.5 fill-[#9D3153] text-[#9D3153]" />
+              <div className="h-[1px] w-10 bg-[#5B1A2B]" />
+              <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#24060D]/90 border border-[#541625] text-[10.5px] font-semibold tracking-wide text-[#F4B6C4] shadow-xs">
+                <Heart className="w-2.5 h-2.5 fill-[#E57391] text-[#E57391]" />
                 <span>3 Months of Us</span>
               </span>
-              <div className="h-[1px] w-10 bg-[#E8BCC9]" />
+              <div className="h-[1px] w-10 bg-[#5B1A2B]" />
             </div>
           )}
 
@@ -852,10 +854,10 @@ export const ChatPage: React.FC = () => {
             <div className="my-auto py-12 flex flex-col items-center justify-center text-center select-none">
               <div
                 className={`w-5 h-5 border-2 border-t-transparent rounded-full animate-spin mb-3 ${
-                  isMonthsaryTheme ? 'border-[#9D3153]' : 'border-[#B6A4DC]'
+                  isMonthsaryTheme ? 'border-[#E57391]' : 'border-[#B6A4DC]'
                 }`}
               />
-              <p className={`text-xs ${isMonthsaryTheme ? 'text-[#8C4B61]' : 'text-neutral-400'}`}>
+              <p className={`text-xs ${isMonthsaryTheme ? 'text-[#C98C9B]' : 'text-neutral-400'}`}>
                 Loading conversation...
               </p>
             </div>
@@ -867,22 +869,22 @@ export const ChatPage: React.FC = () => {
               <div
                 className={`w-12 h-12 rounded-full border flex items-center justify-center mb-3 ${
                   isMonthsaryTheme
-                    ? 'bg-[#F9E3E9] border-[#EDC7D3] text-[#9D3153]'
+                    ? 'bg-[#2B0710]/90 border-[#5B1A2B] text-[#E57391]'
                     : 'bg-white/5 border-white/10 text-neutral-400'
                 }`}
               >
                 {isMonthsaryTheme ? (
-                  <Heart className="w-5 h-5 fill-[#9D3153] text-[#9D3153]" />
+                  <Heart className="w-5 h-5 fill-[#E57391] text-[#E57391]" />
                 ) : (
                   <Sparkles className="w-5 h-5 text-[#B6A4DC]" />
                 )}
               </div>
-              <p className={`text-sm font-medium ${isMonthsaryTheme ? 'text-[#4A1326]' : 'text-white'}`}>
+              <p className={`text-sm font-medium ${isMonthsaryTheme ? 'text-[#FFF1F3]' : 'text-white'}`}>
                 No messages
               </p>
               <p
                 className={`text-xs mt-1 max-w-xs leading-relaxed ${
-                  isMonthsaryTheme ? 'text-[#8C4B61]' : 'text-neutral-400'
+                  isMonthsaryTheme ? 'text-[#C98C9B]' : 'text-neutral-400'
                 }`}
               >
                 This private space is synchronized. Send a message to start chatting.
@@ -895,14 +897,14 @@ export const ChatPage: React.FC = () => {
             <div
               className={`my-4 mx-auto max-w-sm p-5 rounded-2xl border text-center space-y-3 animate-fade-in ${
                 isMonthsaryTheme
-                  ? 'bg-[#FFF8F6] border-[#EDC7D3]'
+                  ? 'bg-[#24060D]/90 border-[#541625]'
                   : 'bg-[#141414] border-[#262626]'
               }`}
             >
               <div
                 className={`w-10 h-10 mx-auto rounded-full flex items-center justify-center ${
                   isMonthsaryTheme
-                    ? 'bg-[#F9E3E9] text-[#9D3153]'
+                    ? 'bg-[#3A0C18] text-[#F4B6C4]'
                     : 'bg-[#A99BCB]/15 text-[#A99BCB]'
                 }`}
               >
@@ -910,14 +912,14 @@ export const ChatPage: React.FC = () => {
               </div>
               <h4
                 className={`text-sm font-semibold ${
-                  isMonthsaryTheme ? 'text-[#4A1326]' : 'text-white'
+                  isMonthsaryTheme ? 'text-[#FFF1F3]' : 'text-white'
                 }`}
               >
                 Private Space Awaiting Partner
               </h4>
               <p
                 className={`text-xs leading-relaxed ${
-                  isMonthsaryTheme ? 'text-[#8C4B61]' : 'text-[#8E8E8E]'
+                  isMonthsaryTheme ? 'text-[#C98C9B]' : 'text-[#8E8E8E]'
                 }`}
               >
                 Connect your partner via invite link to start messaging in Magic Layer.
@@ -927,7 +929,7 @@ export const ChatPage: React.FC = () => {
                 onClick={() => navigate('/profile')}
                 className={`px-4 py-2 rounded-xl text-white text-xs font-semibold hover:opacity-90 active:scale-95 transition-all cursor-pointer inline-flex items-center gap-1.5 ${
                   isMonthsaryTheme
-                    ? 'bg-[#6D1B36]'
+                    ? 'bg-[#841830] border border-[#C24C67]/35'
                     : 'bg-gradient-to-r from-[#D91A8E] to-[#6366F1]'
                 }`}
               >
@@ -971,36 +973,36 @@ export const ChatPage: React.FC = () => {
             {lastMessageIsOutgoing && lastMessage?.status === 'seen' && (
               <div
                 className={`flex justify-end items-center gap-1 pr-1.5 mt-1.5 text-[12px] font-medium select-none ${
-                  isMonthsaryTheme ? 'text-[#8C4B61]' : 'text-[#737373]'
+                  isMonthsaryTheme ? 'text-[#C98C9B]' : 'text-[#737373]'
                 }`}
               >
                 <span>Seen</span>
                 <CheckCheck
-                  className={`w-3.5 h-3.5 ${isMonthsaryTheme ? 'text-[#9D3153]' : 'text-[#35B779]'}`}
+                  className={`w-3.5 h-3.5 ${isMonthsaryTheme ? 'text-[#E57391]' : 'text-[#35B779]'}`}
                 />
               </div>
             )}
             {lastMessageIsOutgoing && lastMessage?.status === 'delivered' && (
               <div
                 className={`flex justify-end items-center gap-1 pr-1.5 mt-1.5 text-[12px] font-medium select-none ${
-                  isMonthsaryTheme ? 'text-[#8C4B61]' : 'text-[#737373]'
+                  isMonthsaryTheme ? 'text-[#C98C9B]' : 'text-[#737373]'
                 }`}
               >
                 <span>Delivered</span>
                 <CheckCheck
-                  className={`w-3.5 h-3.5 ${isMonthsaryTheme ? 'text-[#A4677A]' : 'text-[#737373]'}`}
+                  className={`w-3.5 h-3.5 ${isMonthsaryTheme ? 'text-[#B47787]' : 'text-[#737373]'}`}
                 />
               </div>
             )}
             {lastMessageIsOutgoing && (lastMessage?.status === 'sent' || lastMessage?.status === 'sending') && (
               <div
                 className={`flex justify-end items-center gap-1 pr-1.5 mt-1.5 text-[12px] font-medium select-none ${
-                  isMonthsaryTheme ? 'text-[#8C4B61]' : 'text-[#737373]'
+                  isMonthsaryTheme ? 'text-[#C98C9B]' : 'text-[#737373]'
                 }`}
               >
                 <span>{lastMessage?.status === 'sending' ? 'Sending' : 'Sent'}</span>
                 <Check
-                  className={`w-3.5 h-3.5 ${isMonthsaryTheme ? 'text-[#A4677A]' : 'text-[#737373]'}`}
+                  className={`w-3.5 h-3.5 ${isMonthsaryTheme ? 'text-[#B47787]' : 'text-[#737373]'}`}
                 />
               </div>
             )}
@@ -1023,7 +1025,7 @@ export const ChatPage: React.FC = () => {
             onClick={() => scrollToBottom('smooth')}
             className={`absolute bottom-20 right-6 z-40 w-10 h-10 rounded-full border shadow-lg flex items-center justify-center hover:scale-105 active:scale-95 transition-all cursor-pointer ${
               isMonthsaryTheme
-                ? 'bg-[#FFF8F6] border-[#E8BCC9] text-[#6D1B36]'
+                ? 'bg-[#2B0710] border-[#5B1A2B] text-[#F7C6D2]'
                 : 'bg-[#262626] border-[#383838] text-white'
             }`}
             aria-label="Scroll to latest"
@@ -1084,7 +1086,7 @@ export const ChatPage: React.FC = () => {
               rows={3}
               className={`w-full border rounded-xl p-3 text-base focus:outline-none resize-none ${
                 isMonthsaryTheme
-                  ? 'bg-[#FFF8F6] border-[#E8BCC9] text-[#4A1326] focus:border-[#9D3153]'
+                  ? 'bg-[#2B0812] border-[#541625] text-[#FFF1F3] focus:border-[#9E324B]'
                   : 'bg-[#262626] border-[#383838] text-white focus:border-[#C026D3]'
               }`}
               autoFocus
@@ -1095,7 +1097,7 @@ export const ChatPage: React.FC = () => {
                 onClick={() => setEditingMessage(null)}
                 className={`px-4 py-2 rounded-xl text-xs sm:text-sm cursor-pointer ${
                   isMonthsaryTheme
-                    ? 'text-[#8C4B61] hover:text-[#4A1326]'
+                    ? 'text-[#C98C9B] hover:text-[#FFF1F3]'
                     : 'text-neutral-400 hover:text-white'
                 }`}
               >
@@ -1106,7 +1108,7 @@ export const ChatPage: React.FC = () => {
                 onClick={handleSaveEdit}
                 className={`px-4.5 py-2 rounded-xl text-white text-xs sm:text-sm font-semibold hover:opacity-90 cursor-pointer ${
                   isMonthsaryTheme
-                    ? 'bg-[#6D1B36]'
+                    ? 'bg-[#841830]'
                     : 'bg-gradient-to-r from-[#D91A8E] to-[#6366F1]'
                 }`}
               >

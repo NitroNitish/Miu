@@ -268,6 +268,18 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     try {
+      // If surprise state wasn't loaded yet, hydrate via get_conversation_surprise_state first
+      if (!activeSurpriseRef.current) {
+        const { data: stateData, error: stateErr } = await supabase.rpc('get_conversation_surprise_state', {
+          p_conversation_id: convId,
+          p_event_key: MONTHSARY_EVENT_KEY,
+        });
+        if (!stateErr && stateData && activeConversationIdRef.current === convId) {
+          applySurprisePayload(stateData);
+        }
+        return;
+      }
+
       const { data, error } = await supabase.rpc('expire_conversation_surprise_if_needed', {
         p_conversation_id: convId,
       });
@@ -275,7 +287,9 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const nextTheme = (data.active_theme as ChatThemeKey) || 'default';
         setActiveChatTheme(nextTheme);
         setThemeExpiresAt(data.theme_expires_at || null);
-        if (data.expired_count > 0 || nextTheme === 'default') {
+        // Only hide popup / transition to expired if an active surprise actually expired!
+        // Never hide a 'pending' surprise whose active_theme is naturally 'default'.
+        if (data.expired_count > 0) {
           setShouldShowSurprisePopup(false);
           setActiveSurprise((prev) => (prev ? { ...prev, status: 'expired' } : prev));
           if (presenceChannelRef.current) {
@@ -295,7 +309,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch (err) {
       console.warn('Could not check surprise expiry:', err);
     }
-  }, [connection?.conversation_id, authUser]);
+  }, [connection?.conversation_id, authUser, applySurprisePayload]);
 
   // Load Initial Messages and Setup Realtime for the Active Conversation
   useEffect(() => {

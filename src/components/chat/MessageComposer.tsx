@@ -401,7 +401,7 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
     <div
       className={`shrink-0 flex-shrink-0 w-full border-t relative z-20 select-none pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] transition-colors duration-300 ${
         isMonthsaryTheme
-          ? 'bg-[#FFF3F6] border-[#EED0D9]'
+          ? 'bg-[#170308]/95 backdrop-blur-md border-[#3F0E19]'
           : 'bg-[#121212] border-[#262626]'
       }`}
     >
@@ -436,7 +436,7 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
         <div
           className={`flex items-center justify-between px-3 py-1.5 border-b text-xs animate-slide-up select-none ${
             isMonthsaryTheme
-              ? 'bg-[#FBEAF0] border-[#EED0D9]'
+              ? 'bg-[#24060E] border-[#42101C]'
               : 'bg-[#1A1A1E] border-[#2A2A30]'
           }`}
         >
@@ -444,7 +444,7 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
             <div
               className={`w-[3px] h-7 rounded-full shrink-0 ${
                 isMonthsaryTheme
-                  ? 'bg-[#9D3153]'
+                  ? 'bg-[#D65A78]'
                   : 'bg-gradient-to-b from-[#D91A8E] via-[#B6A4DC] to-[#6366F1]'
               }`}
             />
@@ -452,12 +452,12 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
               <div className="flex items-center gap-1.5 leading-tight">
                 <Reply
                   className={`w-2.5 h-2.5 shrink-0 ${
-                    isMonthsaryTheme ? 'text-[#7A1F3D]' : 'text-[#B6A4DC]'
+                    isMonthsaryTheme ? 'text-[#F2B6C4]' : 'text-[#B6A4DC]'
                   }`}
                 />
                 <span
                   className={`text-[10.5px] font-bold truncate ${
-                    isMonthsaryTheme ? 'text-[#7A1F3D]' : 'text-[#B6A4DC]'
+                    isMonthsaryTheme ? 'text-[#F2B6C4]' : 'text-[#B6A4DC]'
                   }`}
                 >
                   Replying to {replyingTo.sender === 'user' ? 'yourself' : partner.name}
@@ -465,7 +465,7 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
               </div>
               <p
                 className={`text-[11px] truncate leading-tight mt-0.5 font-normal ${
-                  isMonthsaryTheme ? 'text-[#6A3547]' : 'text-neutral-300'
+                  isMonthsaryTheme ? 'text-[#E3A9B8]' : 'text-neutral-300'
                 }`}
               >
                 {replyingTo.type === 'voice'
@@ -482,7 +482,7 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
             {replyingTo.mediaUrl && (
               <div
                 className={`w-7 h-7 rounded-md overflow-hidden shrink-0 border ${
-                  isMonthsaryTheme ? 'border-[#E8BCC9] bg-[#FFF8F6]' : 'border-white/10 bg-black/40'
+                  isMonthsaryTheme ? 'border-[#5D1A2B] bg-black/40' : 'border-white/10 bg-black/40'
                 }`}
               >
                 <img
@@ -498,7 +498,7 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
             onClick={onCancelReply}
             className={`ml-2 p-1.5 rounded-full transition-colors cursor-pointer shrink-0 active:scale-95 ${
               isMonthsaryTheme
-                ? 'text-[#8C4B61] hover:text-[#4A1326] hover:bg-[#F4D4DF]'
+                ? 'text-[#C98C9B] hover:text-[#FFF1F3] hover:bg-[#3A0C18]'
                 : 'text-neutral-400 hover:text-white hover:bg-neutral-800'
             }`}
             aria-label="Cancel reply"
@@ -515,16 +515,12 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
           /* Live Voice Recording UI */
           <div
             className={`flex-1 min-w-0 min-h-[38px] sm:min-h-[42px] flex items-center justify-between rounded-full px-3.5 py-1.5 animate-fade-in ${
-              isMonthsaryTheme ? 'bg-[#FBE4EB] border border-[#EBC2CE]' : 'bg-[#262626]'
+              isMonthsaryTheme ? 'bg-[#2B0812] border border-[#541625]' : 'bg-[#262626]'
             }`}
           >
             <div className="flex items-center gap-2 min-w-0">
               <span className="w-2 h-2 rounded-full bg-red-500 animate-ping shrink-0" />
-              <span
-                className={`text-xs font-mono font-medium shrink-0 ${
-                  isMonthsaryTheme ? 'text-[#4A1326]' : 'text-white'
-                }`}
-              >
+              <span className="text-xs font-mono font-medium text-white shrink-0">
                 {formatRecordTime(recordingSeconds)}
               </span>
 
@@ -535,7 +531,7 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
                     key={idx}
                     style={{ height: `${val}%` }}
                     className={`w-[2.5px] rounded-full transition-all duration-75 ${
-                      isMonthsaryTheme ? 'bg-[#9D3153]' : 'bg-[#B6A4DC]'
+                      isMonthsaryTheme ? 'bg-[#E57391]' : 'bg-[#B6A4DC]'
                     }`}
                   />
                 ))}
@@ -555,7 +551,7 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
                 type="button"
                 onClick={sendRecording}
                 className={`px-3.5 py-1 rounded-full font-bold text-xs hover:opacity-90 active:scale-95 transition-all cursor-pointer flex items-center gap-1 shadow-sm ${
-                  isMonthsaryTheme ? 'bg-[#6D1B36] text-[#FFF8F6]' : 'bg-[#B6A4DC] text-[#111214]'
+                  isMonthsaryTheme ? 'bg-[#841830] text-[#FFF3F5]' : 'bg-[#B6A4DC] text-[#111214]'
                 }`}
               >
                 <Send className="w-3 h-3" />
@@ -573,7 +569,7 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
               aria-label="Direct Camera (View Once, Replay, or Chat)"
               className={`w-[38px] h-[38px] sm:w-[40px] sm:h-[40px] rounded-full active:scale-95 text-white flex items-center justify-center shrink-0 transition-all cursor-pointer shadow-sm relative group ${
                 isMonthsaryTheme
-                  ? 'bg-[#9D3153] hover:bg-[#822443]'
+                  ? 'bg-[#7D172D] hover:bg-[#941D37] border border-[#B03E58]/40'
                   : 'bg-[#3797F0] hover:bg-[#2884db]'
               }`}
               title="Take photo (View Once, Replay, or Keep in Chat)"
@@ -582,7 +578,7 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
               <span
                 className={`absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full text-[8px] font-bold flex items-center justify-center border shadow-xs ${
                   isMonthsaryTheme
-                    ? 'bg-[#6D1B36] text-[#FFF8F6] border-[#FFF3F6]'
+                    ? 'bg-[#F4B6C4] text-[#4A0D1C] border-[#170308]'
                     : 'bg-[#D91A8E] text-white border-[#121212]'
                 }`}
               >
@@ -594,7 +590,7 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
             <div
               className={`flex-1 min-w-0 min-h-[38px] sm:min-h-[42px] flex items-center rounded-full pl-3.5 pr-2 py-0.5 sm:py-1 border transition-colors ${
                 isMonthsaryTheme
-                  ? 'bg-[#FBE4EB] border-[#EBC2CE] focus-within:border-[#B84768]'
+                  ? 'bg-[#2B0812] border-[#4E1523] focus-within:border-[#9E324B]'
                   : 'bg-[#262626] border-transparent focus-within:border-[#383838]'
               }`}
             >
@@ -607,7 +603,7 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
                 rows={1}
                 className={`flex-1 min-w-0 bg-transparent text-[14.5px] sm:text-[15px] focus:outline-none resize-none max-h-32 leading-[1.35] py-1 ${
                   isMonthsaryTheme
-                    ? 'text-[#4A1326] placeholder-[#A4677A]'
+                    ? 'text-[#FFF1F3] placeholder-[#A86A79]'
                     : 'text-white placeholder-[#8E8E8E]'
                 }`}
               />
@@ -620,7 +616,7 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
                   aria-label="Send"
                   className={`ml-1 text-[14.5px] sm:text-[15px] font-semibold active:scale-95 transition-all cursor-pointer px-2.5 py-1 shrink-0 rounded-full flex items-center gap-1 ${
                     isMonthsaryTheme
-                      ? 'bg-[#6D1B36] hover:bg-[#7E2240] text-[#FFF8F6] shadow-xs'
+                      ? 'bg-[#841830] hover:bg-[#991F3B] text-[#FFF3F5] border border-[#C24C67]/35 shadow-xs'
                       : 'text-[#3797F0] hover:text-[#5aa9f3]'
                   }`}
                 >
@@ -630,7 +626,7 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
               ) : (
                 <div
                   className={`flex items-center gap-1 sm:gap-2 shrink-0 ml-1 ${
-                    isMonthsaryTheme ? 'text-[#7D2240]' : 'text-white'
+                    isMonthsaryTheme ? 'text-[#E8A6B6]' : 'text-white'
                   }`}
                 >
                   {/* Gallery */}
@@ -640,14 +636,14 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
                     disabled={isUploadingMedia}
                     aria-label="Gallery photo"
                     className={`p-1 sm:p-1.5 hover:opacity-80 active:scale-95 transition-all cursor-pointer disabled:opacity-50 ${
-                      isMonthsaryTheme ? 'text-[#7D2240]' : 'text-white'
+                      isMonthsaryTheme ? 'text-[#E8A6B6] hover:text-[#FFF1F3]' : 'text-white'
                     }`}
                     title={isUploadingMedia ? 'Sending photos...' : 'Send image (select up to 3)'}
                   >
                     {isUploadingMedia ? (
                       <Loader2
                         className={`w-[19px] h-[19px] sm:w-[20px] sm:h-[20px] animate-spin ${
-                          isMonthsaryTheme ? 'text-[#9D3153]' : 'text-[#B6A4DC]'
+                          isMonthsaryTheme ? 'text-[#E57391]' : 'text-[#B6A4DC]'
                         }`}
                       />
                     ) : (

@@ -286,7 +286,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
         <div
           className={`px-4 py-2.5 rounded-2xl border text-xs italic flex items-center gap-2 select-none ${
             isMonthsaryTheme
-              ? 'border-[#EDC7D3] bg-[#FBF0F4] text-[#9A6073]'
+              ? 'border-[#47111F] bg-[#1F050B]/85 text-[#B47787]'
               : 'border-[#2E2E2E] bg-[#141414] text-[#737373]'
           }`}
         >
@@ -304,7 +304,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
         >
           <span
             className={`text-[11px] font-medium whitespace-nowrap tabular-nums tracking-tight ${
-              isMonthsaryTheme ? 'text-[#8C4B61]' : 'text-[#8E8E8E]'
+              isMonthsaryTheme ? 'text-[#C98C9B]' : 'text-[#8E8E8E]'
             }`}
           >
             {message.timestamp}
@@ -321,7 +321,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
         } w-full select-none transition-all duration-300 ${
         isHighlighted
           ? isMonthsaryTheme
-            ? 'ring-2 ring-[#9D3153] ring-offset-2 ring-offset-[#FFF8F6] rounded-[26px] scale-[1.02] shadow-[0_0_24px_rgba(157,49,83,0.28)] bg-[#F6D6DE]/30'
+            ? 'ring-2 ring-[#D65A78] ring-offset-2 ring-offset-[#190306] rounded-[26px] scale-[1.02] shadow-[0_0_24px_rgba(214,90,120,0.45)] bg-[#4D1220]/30'
             : 'ring-2 ring-[#B6A4DC] ring-offset-2 ring-offset-black rounded-[26px] scale-[1.02] shadow-[0_0_24px_rgba(182,164,220,0.6)] bg-white/5'
           : ''
       }`}
@@ -357,8 +357,8 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
           className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-150 shadow-md ${
             isMonthsaryTheme
               ? swipeOffset >= 45
-                ? 'bg-[#6D1B36] text-[#FFF8F6] scale-110 ring-2 ring-[#F6D6DE]'
-                : 'bg-[#FFF8F6] border border-[#E8BCC9] text-[#8C4B61]'
+                ? 'bg-[#841830] text-[#FFF3F5] scale-110 ring-2 ring-[#F4B6C4]/40'
+                : 'bg-[#290710] border border-[#541625] text-[#E6A6B6]'
               : swipeOffset >= 45
               ? 'bg-[#A99BCB] dark:bg-[#B6A4DC] text-[#111214] scale-110 shadow-[0_0_14px_rgba(182,164,220,0.6)] ring-2 ring-white/30'
               : 'bg-[#1E1E22] border border-[#35363C] text-neutral-300'
@@ -385,7 +385,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
               <div
                 className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 border ${
                   isMonthsaryTheme
-                    ? 'bg-[#6D1B36] border-[#E89EB2]/60 shadow-xs'
+                    ? 'bg-[#7A152C] border-[#D66A84]/50 shadow-xs'
                     : 'bg-gradient-to-tr from-[#7E22CE] to-[#B6A4DC] shadow-[0_0_12px_rgba(182,164,220,0.4)] border-[#B6A4DC]/40'
                 }`}
                 title="miu. AI"
@@ -396,7 +396,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
               <div
                 onClick={() => navigate('/profile')}
                 className={`w-7 h-7 rounded-full overflow-hidden border shrink-0 cursor-pointer hover:opacity-90 active:scale-95 transition-all shadow-xs ${
-                  isMonthsaryTheme ? 'border-[#D97A96]' : 'border-neutral-800'
+                  isMonthsaryTheme ? 'border-[#9E324B]' : 'border-neutral-800'
                 }`}
                 title={partner.name}
               >
@@ -417,10 +417,10 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
           className={`relative transition-all shadow-xs max-w-full w-fit min-w-0 flex flex-col overflow-hidden break-words ${getRadiusClasses()} ${
             isMonthsaryTheme
               ? isOutgoing
-                ? 'bg-[#6D1B36] border border-[#822444]/40 text-[#FFF8F6] shadow-[0_2px_10px_rgba(109,27,54,0.16)]'
+                ? 'bg-gradient-to-br from-[#6E1327] to-[#520B1B] border border-[#8E263D]/55 text-[#FFF3F5] shadow-[0_3px_14px_rgba(0,0,0,0.4)]'
                 : message.interactionType === 'ai'
-                ? 'bg-[#F5DCE4] border border-[#DDA7B8] text-[#4A1326] shadow-xs'
-                : 'bg-[#F9E3E9] border border-[#EDC7D3] text-[#4A1326] shadow-[0_2px_8px_rgba(157,49,83,0.06)]'
+                ? 'bg-[#260710]/95 border border-[#7D293E]/55 text-[#FCECEF] shadow-[0_4px_20px_rgba(0,0,0,0.45)]'
+                : 'bg-[#2B0912]/92 backdrop-blur-xs border border-[#521625] text-[#FCECEF] shadow-[0_3px_12px_rgba(0,0,0,0.35)]'
               : isOutgoing
               ? `${getOutgoingGradient()} text-white`
               : message.interactionType === 'ai'
@@ -437,19 +437,19 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
           {message.interactionType === 'ai' && (
             <div
               className={`flex items-center gap-1.5 pb-1.5 mb-1.5 border-b select-none ${
-                isMonthsaryTheme ? 'border-[#DFB4C2]' : 'border-white/10'
+                isMonthsaryTheme ? 'border-[#5B1A2B]' : 'border-white/10'
               }`}
             >
               <div
                 className={`w-4 h-4 rounded-full flex items-center justify-center ${
-                  isMonthsaryTheme ? 'bg-[#6D1B36]/15' : 'bg-[#B6A4DC]/20'
+                  isMonthsaryTheme ? 'bg-[#841830]/40' : 'bg-[#B6A4DC]/20'
                 }`}
               >
-                <Sparkles className={`w-2.5 h-2.5 ${isMonthsaryTheme ? 'text-[#6D1B36]' : 'text-[#B6A4DC]'}`} />
+                <Sparkles className={`w-2.5 h-2.5 ${isMonthsaryTheme ? 'text-[#F4B6C4]' : 'text-[#B6A4DC]'}`} />
               </div>
               <span
                 className={`text-[11px] font-semibold tracking-wider uppercase ${
-                  isMonthsaryTheme ? 'text-[#6D1B36]' : 'text-[#B6A4DC]'
+                  isMonthsaryTheme ? 'text-[#F4B6C4]' : 'text-[#B6A4DC]'
                 }`}
               >
                 miu. AI
@@ -457,7 +457,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
               {message.interactionData?.prompt && (
                 <span
                   className={`text-[10.5px] truncate max-w-[200px] italic ${
-                    isMonthsaryTheme ? 'text-[#8C4B61]' : 'text-neutral-400'
+                    isMonthsaryTheme ? 'text-[#C98C9B]' : 'text-neutral-400'
                   }`}
                 >
                   "{message.interactionData.prompt}"
@@ -476,8 +476,8 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
               className={`w-full max-w-full min-w-0 box-border mb-1.5 p-1.5 sm:p-2 rounded-lg border-l-[3px] text-xs cursor-pointer select-none transition-all active:scale-[0.98] overflow-hidden ${
                 isMonthsaryTheme
                   ? isOutgoing
-                    ? 'bg-black/20 hover:bg-black/25 border-[#F6D6DE] text-[#FFF8F6] shadow-xs'
-                    : 'bg-[#FFF8F6]/75 hover:bg-[#FFF8F6] border-[#9D3153] text-[#4A1326] shadow-xs'
+                    ? 'bg-black/30 hover:bg-black/40 border-[#F4B6C4] text-[#FFF3F5] shadow-xs'
+                    : 'bg-black/25 hover:bg-black/35 border-[#D65A78] text-[#FCECEF] shadow-xs'
                   : isOutgoing
                   ? 'bg-black/30 hover:bg-black/40 border-white/90 text-white/90 shadow-xs'
                   : 'bg-white/10 hover:bg-white/15 border-[#B6A4DC] text-neutral-200 shadow-xs'
@@ -490,8 +490,8 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                   className={`w-2.5 h-2.5 shrink-0 ${
                     isMonthsaryTheme
                       ? isOutgoing
-                        ? 'text-[#F6D6DE]'
-                        : 'text-[#7A1F3D]'
+                        ? 'text-[#F4B6C4]'
+                        : 'text-[#E57391]'
                       : isOutgoing
                       ? 'text-white/80'
                       : 'text-[#B6A4DC]'
@@ -501,8 +501,8 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                   className={`font-semibold text-[10.5px] truncate tracking-tight min-w-0 ${
                     isMonthsaryTheme
                       ? isOutgoing
-                        ? 'text-[#F6D6DE]'
-                        : 'text-[#7A1F3D]'
+                        ? 'text-[#F4B6C4]'
+                        : 'text-[#F2B6C4]'
                       : isOutgoing
                       ? 'text-white'
                       : 'text-[#B6A4DC]'
@@ -555,7 +555,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                 !/\.(jpe?g|png|webp|gif|heic|mp4|mov)$/i.test(message.content.trim()) && (
                   <p
                     className={`text-[14px] px-3 py-2 leading-relaxed select-text ${
-                      isMonthsaryTheme && !isOutgoing ? 'text-[#4A1326]' : 'text-white'
+                      isMonthsaryTheme ? 'text-[#FFF1F3]' : 'text-white'
                     }`}
                   >
                     {message.content}
@@ -594,12 +594,12 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                 className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 border ${
                   isExpired
                     ? isMonthsaryTheme
-                      ? 'border-[#CFA0AF] bg-transparent text-[#9A6073]'
+                      ? 'border-[#6E2739] bg-transparent text-[#A86A79]'
                       : 'border-neutral-500 bg-transparent text-neutral-400'
                     : isOutgoing
                     ? 'border-white/50 bg-white/20 text-white'
                     : isMonthsaryTheme
-                    ? 'border-[#9D3153] bg-[#9D3153]/15 text-[#7A1F3D]'
+                    ? 'border-[#D65A78] bg-[#D65A78]/15 text-[#F4B6C4]'
                     : message.viewLimit === 2
                     ? 'border-[#3797F0] bg-[#3797F0]/15 text-[#3797F0]'
                     : 'border-[#D91A8E] bg-[#D91A8E]/15 text-[#D91A8E]'
@@ -624,7 +624,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                         isOutgoing
                           ? 'bg-white text-neutral-900'
                           : isMonthsaryTheme
-                          ? 'bg-[#6D1B36] text-[#FFF8F6]'
+                          ? 'bg-[#841830] text-[#FFF3F5]'
                           : message.viewLimit === 2
                           ? 'bg-[#3797F0] text-white'
                           : 'bg-[#D91A8E] text-white'
@@ -667,7 +667,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
               onClick={() => addReaction(message.id, emoji)}
               className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] border shadow-sm hover:scale-110 active:scale-95 transition-all duration-150 cursor-pointer ${
                 isMonthsaryTheme
-                  ? 'bg-[#FFF8F6] border-[#E8BCC9] text-[#4A1326]'
+                  ? 'bg-[#26070F] border-[#5B1A2B] text-[#FCECEF]'
                   : 'bg-[#1A1A1A] border-[#2E2E2E] text-white'
               }`}
             >
@@ -675,7 +675,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
               {count > 1 && (
                 <span
                   className={`text-[10px] font-semibold ${
-                    isMonthsaryTheme ? 'text-[#8C4B61]' : 'text-neutral-400'
+                    isMonthsaryTheme ? 'text-[#C98C9B]' : 'text-neutral-400'
                   }`}
                 >
                   {count}
@@ -696,7 +696,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
       >
         <span
           className={`text-[11px] font-medium whitespace-nowrap tabular-nums tracking-tight ${
-            isMonthsaryTheme ? 'text-[#8C4B61]' : 'text-[#8E8E8E]'
+            isMonthsaryTheme ? 'text-[#C98C9B]' : 'text-[#8E8E8E]'
           }`}
         >
           {message.timestamp}
@@ -708,7 +708,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
         className={`opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute top-0 ${isOutgoing ? '-left-22' : '-right-22'
           } flex items-center gap-0.5 border rounded-full px-2 py-1 shadow-lg ${
           isMonthsaryTheme
-            ? 'bg-[#FFF8F6] border-[#E8BCC9]'
+            ? 'bg-[#26070F] border-[#5B1A2B]'
             : 'bg-[#1A1A1A] border-[#2E2E2E]'
         }`}
       >
@@ -716,7 +716,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
           onClick={() => setShowEmojiPicker(!showEmojiPicker)}
           className={`p-1 rounded-full transition-colors cursor-pointer ${
             isMonthsaryTheme
-              ? 'text-[#8C4B61] hover:text-[#6D1B36]'
+              ? 'text-[#D696A6] hover:text-[#FFF1F3]'
               : 'text-neutral-400 hover:text-white'
           }`}
           title="React"
@@ -727,7 +727,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
           onClick={() => onReply(message)}
           className={`p-1 rounded-full transition-colors cursor-pointer ${
             isMonthsaryTheme
-              ? 'text-[#8C4B61] hover:text-[#6D1B36]'
+              ? 'text-[#D696A6] hover:text-[#FFF1F3]'
               : 'text-neutral-400 hover:text-white'
           }`}
           title="Reply"
@@ -738,7 +738,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
           onClick={() => setShowMenu(true)}
           className={`p-1 rounded-full transition-colors cursor-pointer ${
             isMonthsaryTheme
-              ? 'text-[#8C4B61] hover:text-[#6D1B36]'
+              ? 'text-[#D696A6] hover:text-[#FFF1F3]'
               : 'text-neutral-400 hover:text-white'
           }`}
           title="More options"
@@ -753,7 +753,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
           className={`absolute z-30 -top-12 ${isOutgoing ? 'right-0' : 'left-9'
             } flex items-center gap-1.5 p-1.5 backdrop-blur-md border rounded-full shadow-2xl animate-slide-up ${
             isMonthsaryTheme
-              ? 'bg-[#FFF8F6]/95 border-[#E8BCC9]'
+              ? 'bg-[#26070F]/95 border-[#5B1A2B]'
               : 'bg-[#1A1A1A]/95 border-[#2E2E2E]'
           }`}
         >
@@ -817,7 +817,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
               ref={menuRef}
               className={`relative z-10 w-68 border rounded-2xl shadow-2xl overflow-hidden p-2.5 animate-slide-up ${
                 isMonthsaryTheme
-                  ? 'bg-[#FFF8F6] border-[#E8BCC9] text-[#4A1326]'
+                  ? 'bg-[#21050C] border-[#541625] text-[#FBECEF]'
                   : 'bg-[#1A1A1A] border-[#2E2E2E] text-neutral-200'
               }`}
               onClick={(e) => e.stopPropagation()}
@@ -827,7 +827,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
               {/* Quick Emoji Reaction Row */}
               <div
                 className={`flex items-center justify-around py-2.5 border-b mb-1.5 px-1 ${
-                  isMonthsaryTheme ? 'border-[#F2D3DC]' : 'border-[#2E2E2E]'
+                  isMonthsaryTheme ? 'border-[#44111E]' : 'border-[#2E2E2E]'
                 }`}
               >
                 {quickReactions.map((emoji) => (
@@ -850,7 +850,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                   }}
                   className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-150 active:scale-90 cursor-pointer shadow-xs ml-1 ${
                     isMonthsaryTheme
-                      ? 'bg-[#F9E3E9] hover:bg-[#F3C8D5] text-[#6D1B36]'
+                      ? 'bg-[#3D0D19] hover:bg-[#541625] text-[#F4B6C4]'
                       : 'bg-white/10 hover:bg-[#A99BCB]/25 hover:text-[#A99BCB] dark:hover:text-[#B6A4DC] text-neutral-300'
                   }`}
                   title="Whole emoji library"
@@ -867,11 +867,11 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                 }}
                 className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-xs sm:text-sm font-medium rounded-xl transition-colors text-left cursor-pointer ${
                   isMonthsaryTheme
-                    ? 'text-[#4A1326] hover:bg-[#FBEAF0]'
+                    ? 'text-[#FBECEF] hover:bg-[#330913]'
                     : 'text-neutral-200 hover:bg-[#262626]'
                 }`}
               >
-                <Reply className={`w-4 h-4 ${isMonthsaryTheme ? 'text-[#8C4B61]' : 'text-neutral-400'}`} />
+                <Reply className={`w-4 h-4 ${isMonthsaryTheme ? 'text-[#D696A6]' : 'text-neutral-400'}`} />
                 Reply
               </button>
 
@@ -883,11 +883,11 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                   }}
                   className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-xs sm:text-sm font-medium rounded-xl transition-colors text-left cursor-pointer ${
                     isMonthsaryTheme
-                      ? 'text-[#4A1326] hover:bg-[#FBEAF0]'
+                      ? 'text-[#FBECEF] hover:bg-[#330913]'
                       : 'text-neutral-200 hover:bg-[#262626]'
                   }`}
                 >
-                  <Copy className={`w-4 h-4 ${isMonthsaryTheme ? 'text-[#8C4B61]' : 'text-neutral-400'}`} />
+                  <Copy className={`w-4 h-4 ${isMonthsaryTheme ? 'text-[#D696A6]' : 'text-neutral-400'}`} />
                   Copy text
                 </button>
               )}
@@ -901,16 +901,16 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                   }}
                   className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-xs sm:text-sm font-medium rounded-xl transition-colors text-left cursor-pointer ${
                     isMonthsaryTheme
-                      ? 'text-[#4A1326] hover:bg-[#FBEAF0]'
+                      ? 'text-[#FBECEF] hover:bg-[#330913]'
                       : 'text-neutral-200 hover:bg-[#262626]'
                   }`}
                 >
-                  <Edit3 className={`w-4 h-4 ${isMonthsaryTheme ? 'text-[#8C4B61]' : 'text-neutral-400'}`} />
+                  <Edit3 className={`w-4 h-4 ${isMonthsaryTheme ? 'text-[#D696A6]' : 'text-neutral-400'}`} />
                   Edit message
                 </button>
               )}
 
-              <div className={`my-1.5 border-t ${isMonthsaryTheme ? 'border-[#F2D3DC]' : 'border-[#2E2E2E]'}`} />
+              <div className={`my-1.5 border-t ${isMonthsaryTheme ? 'border-[#44111E]' : 'border-[#2E2E2E]'}`} />
 
               {/* Delete for everyone (outgoing) */}
               {isOutgoing && (
@@ -921,7 +921,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                   }}
                   className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-xs sm:text-sm font-medium rounded-xl transition-colors text-left cursor-pointer ${
                     isMonthsaryTheme
-                      ? 'text-[#A61C3C] hover:bg-[#FBE4EB]'
+                      ? 'text-[#F38BA3] hover:bg-[#3A0B16]'
                       : 'text-red-400 hover:bg-red-950/30'
                   }`}
                 >
@@ -938,7 +938,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                 }}
                 className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-xs sm:text-sm font-medium rounded-xl transition-colors text-left cursor-pointer ${
                   isMonthsaryTheme
-                    ? 'text-[#8C4B61] hover:bg-[#FBEAF0]'
+                    ? 'text-[#C98C9B] hover:bg-[#330913]'
                     : 'text-neutral-400 hover:bg-[#262626]'
                 }`}
               >
