@@ -6,6 +6,7 @@ interface VoiceMessageProps {
   duration?: number; // seconds
   isOutgoing?: boolean;
   messageId?: string;
+  isMonthsaryTheme?: boolean;
 }
 
 export const VoiceMessage: React.FC<VoiceMessageProps> = ({
@@ -13,6 +14,7 @@ export const VoiceMessage: React.FC<VoiceMessageProps> = ({
   duration = 18,
   isOutgoing = false,
   messageId,
+  isMonthsaryTheme = false,
 }) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -164,7 +166,11 @@ export const VoiceMessage: React.FC<VoiceMessageProps> = ({
         type="button"
         onClick={togglePlay}
         className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-transform active:scale-95 cursor-pointer shadow-xs ${
-          isOutgoing
+          isMonthsaryTheme
+            ? isOutgoing
+              ? 'bg-[#FFF8F6]/20 hover:bg-[#FFF8F6]/30 text-[#FFF8F6]'
+              : 'bg-[#EED0D9] hover:bg-[#E7BAC7] text-[#6D1B36]'
+            : isOutgoing
             ? 'bg-white/25 hover:bg-white/35 text-white dark:bg-black/25 dark:hover:bg-black/35 dark:text-[#111214]'
             : 'bg-[#A99BCB]/20 hover:bg-[#A99BCB]/30 text-[#826FB5] dark:bg-[#B6A4DC]/20 dark:hover:bg-[#B6A4DC]/30 dark:text-[#B6A4DC]'
         }`}
@@ -196,13 +202,21 @@ export const VoiceMessage: React.FC<VoiceMessageProps> = ({
                 className={`w-[2.5px] rounded-full transition-all duration-150 hover:opacity-100 ${
                   isCurrentHead ? 'scale-y-125' : ''
                 } ${
-                  isOutgoing
+                  isMonthsaryTheme
+                    ? isOutgoing
+                      ? hasPlayed
+                        ? 'bg-[#FFF8F6]'
+                        : 'bg-[#FFF8F6]/35'
+                      : hasPlayed
+                      ? 'bg-[#7A1F3D]'
+                      : 'bg-[#DFB7C4]'
+                    : isOutgoing
                     ? hasPlayed
-                    ? 'bg-white dark:bg-[#111214]'
-                    : 'bg-white/35 dark:bg-[#111214]/30'
-                  : hasPlayed
-                  ? 'bg-[#A99BCB] dark:bg-[#B6A4DC]'
-                  : 'bg-neutral-300 dark:bg-neutral-700'
+                      ? 'bg-white dark:bg-[#111214]'
+                      : 'bg-white/35 dark:bg-[#111214]/30'
+                    : hasPlayed
+                    ? 'bg-[#A99BCB] dark:bg-[#B6A4DC]'
+                    : 'bg-neutral-300 dark:bg-neutral-700'
                 }`}
               />
             );

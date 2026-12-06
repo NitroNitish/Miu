@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { ArrowLeft, Menu, Trash2, Sun, Moon, Shield, LogOut } from 'lucide-react';
+import { ArrowLeft, Menu, Trash2, Sun, Moon, Shield, LogOut, Heart } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useChat } from '../../context/ChatContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -10,6 +10,8 @@ interface ChatHeaderProps {
   onOpenPrivacySettings?: () => void;
   sharePresence?: boolean;
   shareLastSeen?: boolean;
+  isMonthsaryTheme?: boolean;
+  themeExpiresAt?: string | null;
 }
 
 export const ChatHeader: React.FC<ChatHeaderProps> = ({
@@ -17,6 +19,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   onOpenPrivacySettings,
   sharePresence = true,
   shareLastSeen = true,
+  isMonthsaryTheme = false,
+  themeExpiresAt = null,
 }) => {
   const navigate = useNavigate();
   const { partner, clearChat } = useChat();
@@ -60,11 +64,24 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
     return 'Offline';
   };
 
+  const getExpiryHint = () => {
+    if (!themeExpiresAt) return '24h celebration theme active';
+    const msLeft = Date.parse(themeExpiresAt) - Date.now();
+    if (isNaN(msLeft) || msLeft <= 0) return 'Ending soon';
+    const hoursLeft = Math.floor(msLeft / (1000 * 60 * 60));
+    const minsLeft = Math.floor((msLeft % (1000 * 60 * 60)) / (1000 * 60));
+    return hoursLeft > 0 ? `${hoursLeft}h ${minsLeft}m left` : `${minsLeft}m left`;
+  };
+
   return (
     <header
       onClick={handleHeaderTap}
       title="Double-tap to return to AI Chatbot"
-      className="shrink-0 w-full bg-[#000000] border-b border-[#1A1A1A] px-3.5 py-2.5 flex items-center justify-between select-none z-50 cursor-default"
+      className={`shrink-0 w-full px-3.5 py-2.5 flex items-center justify-between select-none z-50 cursor-default transition-colors duration-300 border-b ${
+        isMonthsaryTheme
+          ? 'bg-[#FFF2F5] border-[#EED0D9]'
+          : 'bg-[#000000] border-[#1A1A1A]'
+      }`}
     >
       {/* Left: Discreet exit back button & Partner Info */}
       <div className="flex items-center gap-3 min-w-0">
@@ -73,23 +90,39 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           onClick={handleBack}
           aria-label="Return to AI Chatbot"
           title="Return to AI Chatbot (Esc)"
-          className="text-white hover:opacity-80 active:scale-95 transition-all cursor-pointer -ml-1 p-1"
+          className={`hover:opacity-80 active:scale-95 transition-all cursor-pointer -ml-1 p-1 rounded-full ${
+            isMonthsaryTheme ? 'text-[#6D1B36] hover:bg-[#F9E3E9]' : 'text-white'
+          }`}
         >
           <ArrowLeft className="w-5.5 h-5.5 stroke-[2]" />
         </button>
 
         {/* Circular profile picture (40px) */}
         <div className="relative group shrink-0">
-          <div className="w-[40px] h-[40px] rounded-full overflow-hidden border border-neutral-800">
+          <div
+            className={`w-[40px] h-[40px] rounded-full overflow-hidden border-2 transition-colors ${
+              isMonthsaryTheme ? 'border-[#D97A96]' : 'border-neutral-800 border'
+            }`}
+          >
             <img
               src={partner.avatar}
               alt={partner.name}
               className="w-full h-full object-cover"
             />
           </div>
+          {isMonthsaryTheme && !(sharePresence && partner.status === 'online') && (
+            <span
+              className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#6D1B36] border border-[#FFF2F5] flex items-center justify-center shadow-xs"
+              title="3 Months of Us"
+            >
+              <Heart className="w-2.5 h-2.5 text-[#F6D6DE] fill-[#F6D6DE]" />
+            </span>
+          )}
           {sharePresence && partner.status === 'online' && (
             <span
-              className="absolute bottom-0 right-0 w-3 h-3 bg-[#35B779] rounded-full ring-2 ring-black"
+              className={`absolute bottom-0 right-0 w-3 h-3 bg-[#35B779] rounded-full ring-2 ${
+                isMonthsaryTheme ? 'ring-[#FFF2F5]' : 'ring-black'
+              }`}
               title="Online"
             />
           )}
@@ -97,24 +130,47 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 
         {/* Contact username & privacy-controlled status */}
         <div className="min-w-0 flex flex-col justify-center">
-          <h2 className="text-[15.5px] font-semibold text-white truncate leading-tight tracking-tight">
-            {partner.name}
-          </h2>
-          <p className="text-[12px] text-[#737373] leading-tight truncate mt-0.5 font-normal">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <h2
+              className={`text-[15.5px] font-semibold truncate leading-tight tracking-tight ${
+                isMonthsaryTheme ? 'text-[#4A1326]' : 'text-white'
+              }`}
+            >
+              {partner.name}
+            </h2>
+            {isMonthsaryTheme && (
+              <span
+                title={`Monthsary theme active (${getExpiryHint()})`}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#F9DCE4] border border-[#EBC0CD] text-[#7A1F3D] text-[10px] font-semibold tracking-tight shrink-0"
+              >
+                <Heart className="w-2.5 h-2.5 fill-[#9D3153] text-[#9D3153]" />
+                <span>3 Months</span>
+              </span>
+            )}
+          </div>
+          <p
+            className={`text-[12px] leading-tight truncate mt-0.5 font-normal ${
+              isMonthsaryTheme ? 'text-[#8C4B61]' : 'text-[#737373]'
+            }`}
+          >
             {getStatusText()}
           </p>
         </div>
       </div>
 
       {/* Right: Privacy Shield & Menu */}
-      <div className="relative flex items-center gap-1 text-white">
+      <div className={`relative flex items-center gap-1 ${isMonthsaryTheme ? 'text-[#6D1B36]' : 'text-white'}`}>
         {/* Quick Privacy Settings Pill Button */}
         {onOpenPrivacySettings && (
           <button
             type="button"
             onClick={onOpenPrivacySettings}
             title="Magic Layer Privacy & Lock"
-            className="p-1.5 rounded-full hover:bg-[#1A1A1A] active:scale-95 text-neutral-400 hover:text-[#B6A4DC] transition-all cursor-pointer"
+            className={`p-1.5 rounded-full active:scale-95 transition-all cursor-pointer ${
+              isMonthsaryTheme
+                ? 'text-[#8C4B61] hover:text-[#6D1B36] hover:bg-[#F9E3E9]'
+                : 'text-neutral-400 hover:text-[#B6A4DC] hover:bg-[#1A1A1A]'
+            }`}
             aria-label="Privacy settings"
           >
             <Shield className="w-[19px] h-[19px] stroke-[1.8]" />
@@ -125,7 +181,9 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
         <button
           onClick={() => setShowMenu(!showMenu)}
           aria-label="Menu"
-          className="p-1.5 rounded-full hover:bg-[#1A1A1A] active:scale-95 transition-all cursor-pointer text-white"
+          className={`p-1.5 rounded-full active:scale-95 transition-all cursor-pointer ${
+            isMonthsaryTheme ? 'text-[#6D1B36] hover:bg-[#F9E3E9]' : 'text-white hover:bg-[#1A1A1A]'
+          }`}
           title="Menu options"
         >
           <Menu className="w-[21px] h-[21px] stroke-[2]" />
@@ -137,16 +195,34 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               className="fixed inset-0 z-50"
               onClick={() => setShowMenu(false)}
             />
-            <div className="absolute right-0 top-11 w-56 bg-[#1A1A1A] border border-[#2E2E2E] rounded-2xl shadow-2xl py-2 z-50 animate-slide-up text-sm font-medium">
+            <div
+              className={`absolute right-0 top-11 w-56 rounded-2xl shadow-2xl py-2 z-50 animate-slide-up text-sm font-medium border ${
+                isMonthsaryTheme
+                  ? 'bg-[#FFF8F6] border-[#EBC0CD] text-[#4A1326]'
+                  : 'bg-[#1A1A1A] border-[#2E2E2E] text-neutral-200'
+              }`}
+            >
+              {isMonthsaryTheme && (
+                <div className="px-4 py-2 mb-1 border-b border-[#F2D3DC] flex items-center justify-between text-[11px] text-[#8C4B61]">
+                  <span className="font-semibold text-[#7A1F3D] flex items-center gap-1">
+                    <Heart className="w-3 h-3 fill-[#9D3153] text-[#9D3153]" />
+                    3 Months of Us
+                  </span>
+                  <span>{getExpiryHint()}</span>
+                </div>
+              )}
+
               {/* Instant Return to AI Chatbot */}
               <button
                 onClick={() => {
                   setShowMenu(false);
                   if (onExit) onExit();
                 }}
-                className="w-full flex items-center gap-3 px-4 py-2.5 text-neutral-200 hover:bg-[#262626] transition-colors text-left cursor-pointer"
+                className={`w-full flex items-center gap-3 px-4 py-2.5 transition-colors text-left cursor-pointer ${
+                  isMonthsaryTheme ? 'text-[#4A1326] hover:bg-[#FBEAF0]' : 'text-neutral-200 hover:bg-[#262626]'
+                }`}
               >
-                <LogOut className="w-4 h-4 text-[#B6A4DC]" />
+                <LogOut className={`w-4 h-4 ${isMonthsaryTheme ? 'text-[#9D3153]' : 'text-[#B6A4DC]'}`} />
                 <span>Return to AI Chatbot (Esc)</span>
               </button>
 
@@ -157,9 +233,11 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                     setShowMenu(false);
                     onOpenPrivacySettings();
                   }}
-                  className="w-full flex items-center gap-3 px-4 py-2.5 text-neutral-200 hover:bg-[#262626] transition-colors text-left cursor-pointer"
+                  className={`w-full flex items-center gap-3 px-4 py-2.5 transition-colors text-left cursor-pointer ${
+                    isMonthsaryTheme ? 'text-[#4A1326] hover:bg-[#FBEAF0]' : 'text-neutral-200 hover:bg-[#262626]'
+                  }`}
                 >
-                  <Shield className="w-4 h-4 text-emerald-400" />
+                  <Shield className={`w-4 h-4 ${isMonthsaryTheme ? 'text-[#7A1F3D]' : 'text-emerald-400'}`} />
                   <span>Privacy & Lock Settings</span>
                 </button>
               )}
@@ -169,13 +247,15 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   setShowMenu(false);
                   setThemeMode(isDark ? 'light' : 'dark');
                 }}
-                className="w-full flex items-center gap-3 px-4 py-2.5 text-neutral-200 hover:bg-[#262626] transition-colors text-left cursor-pointer"
+                className={`w-full flex items-center gap-3 px-4 py-2.5 transition-colors text-left cursor-pointer ${
+                  isMonthsaryTheme ? 'text-[#4A1326] hover:bg-[#FBEAF0]' : 'text-neutral-200 hover:bg-[#262626]'
+                }`}
               >
-                {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-purple-400" />}
+                {isDark ? <Sun className="w-4 h-4 text-amber-500" /> : <Moon className="w-4 h-4 text-purple-400" />}
                 <span>{isDark ? 'Switch to Light' : 'Switch to Dark'}</span>
               </button>
 
-              <div className="my-1.5 border-t border-[#2E2E2E]" />
+              <div className={`my-1.5 border-t ${isMonthsaryTheme ? 'border-[#F2D3DC]' : 'border-[#2E2E2E]'}`} />
 
               <button
                 onClick={() => {
@@ -184,7 +264,11 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                     clearChat();
                   }
                 }}
-                className="w-full flex items-center gap-3 px-4 py-2.5 text-red-400 hover:bg-red-950/30 transition-colors text-left cursor-pointer"
+                className={`w-full flex items-center gap-3 px-4 py-2.5 transition-colors text-left cursor-pointer ${
+                  isMonthsaryTheme
+                    ? 'text-[#A61C3C] hover:bg-[#FBE4EB]'
+                    : 'text-red-400 hover:bg-red-950/30'
+                }`}
               >
                 <Trash2 className="w-4 h-4" />
                 <span>Clear Chat</span>

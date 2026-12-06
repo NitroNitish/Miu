@@ -100,3 +100,22 @@ export interface Invitation {
   expires_at: string;
   creator?: Profile;
 }
+
+export type ChatThemeKey = 'default' | 'monthsary_rose';
+
+export interface ConversationSurprise {
+  id: string;
+  conversation_id: string;
+  event_key: string;
+  title: string;
+  subtitle: string;
+  theme_key: ChatThemeKey;
+  previous_theme: ChatThemeKey;
+  status: 'pending' | 'active' | 'expired';
+  created_by?: string | null;
+  activated_by?: string | null;
+  activated_at?: string | null;
+  expires_at?: string | null;
+  created_at?: string;
+  updated_at?: string;
+}

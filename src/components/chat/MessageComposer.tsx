@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Camera, Image, Send, X, Trash2, Reply, AlertCircle, Loader2 } from 'lucide-react';
+import { Camera, Image, Send, X, Trash2, Reply, AlertCircle, Loader2, Heart } from 'lucide-react';
 import { AttachmentSheet } from './AttachmentSheet';
 import { CameraCaptureModal } from './CameraCaptureModal';
 import { Message } from '../../types';
@@ -17,6 +17,7 @@ interface MessageComposerProps {
   onSendVoice: (audioData: { blob: Blob; url: string; duration: number }) => void;
   replyingTo: Message | null;
   onCancelReply: () => void;
+  isMonthsaryTheme?: boolean;
 }
 
 export const MessageComposer: React.FC<MessageComposerProps> = ({
@@ -25,6 +26,7 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
   onSendVoice,
   replyingTo,
   onCancelReply,
+  isMonthsaryTheme = false,
 }) => {
   const { broadcastTyping, uploadMediaFile, partner } = useChat();
 
@@ -396,7 +398,13 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
   const hasText = text.trim().length > 0;
 
   return (
-    <div className="shrink-0 flex-shrink-0 w-full bg-[#121212] border-t border-[#262626] relative z-20 select-none pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))]">
+    <div
+      className={`shrink-0 flex-shrink-0 w-full border-t relative z-20 select-none pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] transition-colors duration-300 ${
+        isMonthsaryTheme
+          ? 'bg-[#FFF3F6] border-[#EED0D9]'
+          : 'bg-[#121212] border-[#262626]'
+      }`}
+    >
       {/* Hidden file inputs for Camera and Photo Gallery */}
       <input
         type="file"
@@ -425,17 +433,41 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
 
       {/* Instagram-style Compact Replying Bar */}
       {replyingTo && (
-        <div className="flex items-center justify-between px-3 py-1.5 bg-[#1A1A1E] border-b border-[#2A2A30] text-xs animate-slide-up select-none">
+        <div
+          className={`flex items-center justify-between px-3 py-1.5 border-b text-xs animate-slide-up select-none ${
+            isMonthsaryTheme
+              ? 'bg-[#FBEAF0] border-[#EED0D9]'
+              : 'bg-[#1A1A1E] border-[#2A2A30]'
+          }`}
+        >
           <div className="flex items-center gap-2 min-w-0 flex-1">
-            <div className="w-[3px] h-7 rounded-full bg-gradient-to-b from-[#D91A8E] via-[#B6A4DC] to-[#6366F1] shrink-0" />
+            <div
+              className={`w-[3px] h-7 rounded-full shrink-0 ${
+                isMonthsaryTheme
+                  ? 'bg-[#9D3153]'
+                  : 'bg-gradient-to-b from-[#D91A8E] via-[#B6A4DC] to-[#6366F1]'
+              }`}
+            />
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5 leading-tight">
-                <Reply className="w-2.5 h-2.5 text-[#B6A4DC] shrink-0" />
-                <span className="text-[10.5px] font-bold text-[#B6A4DC] truncate">
+                <Reply
+                  className={`w-2.5 h-2.5 shrink-0 ${
+                    isMonthsaryTheme ? 'text-[#7A1F3D]' : 'text-[#B6A4DC]'
+                  }`}
+                />
+                <span
+                  className={`text-[10.5px] font-bold truncate ${
+                    isMonthsaryTheme ? 'text-[#7A1F3D]' : 'text-[#B6A4DC]'
+                  }`}
+                >
                   Replying to {replyingTo.sender === 'user' ? 'yourself' : partner.name}
                 </span>
               </div>
-              <p className="text-[11px] text-neutral-300 truncate leading-tight mt-0.5 font-normal">
+              <p
+                className={`text-[11px] truncate leading-tight mt-0.5 font-normal ${
+                  isMonthsaryTheme ? 'text-[#6A3547]' : 'text-neutral-300'
+                }`}
+              >
                 {replyingTo.type === 'voice'
                   ? `🎤 Voice note (${replyingTo.duration || 0}s)`
                   : replyingTo.type === 'image'
@@ -448,7 +480,11 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
               </p>
             </div>
             {replyingTo.mediaUrl && (
-              <div className="w-7 h-7 rounded-md overflow-hidden shrink-0 border border-white/10 bg-black/40">
+              <div
+                className={`w-7 h-7 rounded-md overflow-hidden shrink-0 border ${
+                  isMonthsaryTheme ? 'border-[#E8BCC9] bg-[#FFF8F6]' : 'border-white/10 bg-black/40'
+                }`}
+              >
                 <img
                   src={replyingTo.mediaUrl}
                   alt="Reply media preview"
@@ -460,7 +496,11 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
           <button
             type="button"
             onClick={onCancelReply}
-            className="ml-2 p-1.5 rounded-full text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors cursor-pointer shrink-0 active:scale-95"
+            className={`ml-2 p-1.5 rounded-full transition-colors cursor-pointer shrink-0 active:scale-95 ${
+              isMonthsaryTheme
+                ? 'text-[#8C4B61] hover:text-[#4A1326] hover:bg-[#F4D4DF]'
+                : 'text-neutral-400 hover:text-white hover:bg-neutral-800'
+            }`}
             aria-label="Cancel reply"
             title="Cancel reply"
           >
@@ -473,10 +513,18 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
       <div className="w-full px-2.5 py-1.5 sm:px-3.5 sm:py-2 flex items-center gap-2 max-w-full box-border">
         {isRecording ? (
           /* Live Voice Recording UI */
-          <div className="flex-1 min-w-0 min-h-[38px] sm:min-h-[42px] flex items-center justify-between bg-[#262626] rounded-full px-3.5 py-1.5 animate-fade-in">
+          <div
+            className={`flex-1 min-w-0 min-h-[38px] sm:min-h-[42px] flex items-center justify-between rounded-full px-3.5 py-1.5 animate-fade-in ${
+              isMonthsaryTheme ? 'bg-[#FBE4EB] border border-[#EBC2CE]' : 'bg-[#262626]'
+            }`}
+          >
             <div className="flex items-center gap-2 min-w-0">
               <span className="w-2 h-2 rounded-full bg-red-500 animate-ping shrink-0" />
-              <span className="text-xs font-mono font-medium text-white shrink-0">
+              <span
+                className={`text-xs font-mono font-medium shrink-0 ${
+                  isMonthsaryTheme ? 'text-[#4A1326]' : 'text-white'
+                }`}
+              >
                 {formatRecordTime(recordingSeconds)}
               </span>
 
@@ -486,7 +534,9 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
                   <span
                     key={idx}
                     style={{ height: `${val}%` }}
-                    className="w-[2.5px] bg-[#B6A4DC] rounded-full transition-all duration-75"
+                    className={`w-[2.5px] rounded-full transition-all duration-75 ${
+                      isMonthsaryTheme ? 'bg-[#9D3153]' : 'bg-[#B6A4DC]'
+                    }`}
                   />
                 ))}
               </div>
@@ -504,7 +554,9 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
               <button
                 type="button"
                 onClick={sendRecording}
-                className="px-3.5 py-1 rounded-full bg-[#B6A4DC] text-[#111214] font-bold text-xs hover:opacity-90 active:scale-95 transition-all cursor-pointer flex items-center gap-1 shadow-sm"
+                className={`px-3.5 py-1 rounded-full font-bold text-xs hover:opacity-90 active:scale-95 transition-all cursor-pointer flex items-center gap-1 shadow-sm ${
+                  isMonthsaryTheme ? 'bg-[#6D1B36] text-[#FFF8F6]' : 'bg-[#B6A4DC] text-[#111214]'
+                }`}
               >
                 <Send className="w-3 h-3" />
                 <span>Send</span>
@@ -514,30 +566,50 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
         ) : (
           /* Normal Composer Row */
           <>
-            {/* Left Blue Camera Button with View Once Indicator */}
+            {/* Left Camera Button with View Once Indicator */}
             <button
               type="button"
               onClick={() => cameraInputRef.current?.click()}
               aria-label="Direct Camera (View Once, Replay, or Chat)"
-              className="w-[38px] h-[38px] sm:w-[40px] sm:h-[40px] rounded-full bg-[#3797F0] hover:bg-[#2884db] active:scale-95 text-white flex items-center justify-center shrink-0 transition-transform cursor-pointer shadow-sm relative group"
+              className={`w-[38px] h-[38px] sm:w-[40px] sm:h-[40px] rounded-full active:scale-95 text-white flex items-center justify-center shrink-0 transition-all cursor-pointer shadow-sm relative group ${
+                isMonthsaryTheme
+                  ? 'bg-[#9D3153] hover:bg-[#822443]'
+                  : 'bg-[#3797F0] hover:bg-[#2884db]'
+              }`}
               title="Take photo (View Once, Replay, or Keep in Chat)"
             >
               <Camera className="w-[19px] h-[19px] sm:w-[20px] sm:h-[20px] stroke-[2]" />
-              <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-[#D91A8E] text-[8px] font-bold text-white flex items-center justify-center border border-[#121212] shadow-xs">
+              <span
+                className={`absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full text-[8px] font-bold flex items-center justify-center border shadow-xs ${
+                  isMonthsaryTheme
+                    ? 'bg-[#6D1B36] text-[#FFF8F6] border-[#FFF3F6]'
+                    : 'bg-[#D91A8E] text-white border-[#121212]'
+                }`}
+              >
                 1
               </span>
             </button>
 
             {/* Middle Input Pill */}
-            <div className="flex-1 min-w-0 min-h-[38px] sm:min-h-[42px] flex items-center bg-[#262626] rounded-full pl-3.5 pr-2 py-0.5 sm:py-1 border border-transparent focus-within:border-[#383838] transition-colors">
+            <div
+              className={`flex-1 min-w-0 min-h-[38px] sm:min-h-[42px] flex items-center rounded-full pl-3.5 pr-2 py-0.5 sm:py-1 border transition-colors ${
+                isMonthsaryTheme
+                  ? 'bg-[#FBE4EB] border-[#EBC2CE] focus-within:border-[#B84768]'
+                  : 'bg-[#262626] border-transparent focus-within:border-[#383838]'
+              }`}
+            >
               <textarea
                 ref={textareaRef}
                 value={text}
                 onChange={handleTextChange}
                 onKeyDown={handleKeyDown}
-                placeholder="Message..."
+                placeholder={isMonthsaryTheme ? 'Write something sweet...' : 'Message...'}
                 rows={1}
-                className="flex-1 min-w-0 bg-transparent text-[14.5px] sm:text-[15px] text-white placeholder-[#8E8E8E] focus:outline-none resize-none max-h-32 leading-[1.35] py-1"
+                className={`flex-1 min-w-0 bg-transparent text-[14.5px] sm:text-[15px] focus:outline-none resize-none max-h-32 leading-[1.35] py-1 ${
+                  isMonthsaryTheme
+                    ? 'text-[#4A1326] placeholder-[#A4677A]'
+                    : 'text-white placeholder-[#8E8E8E]'
+                }`}
               />
 
               {/* Inside Pill Right Icons */}
@@ -546,23 +618,38 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
                   type="button"
                   onClick={handleSend}
                   aria-label="Send"
-                  className="ml-1 text-[#3797F0] hover:text-[#5aa9f3] text-[14.5px] sm:text-[15px] font-semibold active:scale-95 transition-all cursor-pointer px-2 py-0.5 shrink-0"
+                  className={`ml-1 text-[14.5px] sm:text-[15px] font-semibold active:scale-95 transition-all cursor-pointer px-2.5 py-1 shrink-0 rounded-full flex items-center gap-1 ${
+                    isMonthsaryTheme
+                      ? 'bg-[#6D1B36] hover:bg-[#7E2240] text-[#FFF8F6] shadow-xs'
+                      : 'text-[#3797F0] hover:text-[#5aa9f3]'
+                  }`}
                 >
-                  Send
+                  {isMonthsaryTheme && <Heart className="w-3 h-3 fill-[#F6D6DE] text-[#F6D6DE]" />}
+                  <span>Send</span>
                 </button>
               ) : (
-                <div className="flex items-center gap-1 sm:gap-2 text-white shrink-0 ml-1">
+                <div
+                  className={`flex items-center gap-1 sm:gap-2 shrink-0 ml-1 ${
+                    isMonthsaryTheme ? 'text-[#7D2240]' : 'text-white'
+                  }`}
+                >
                   {/* Gallery */}
                   <button
                     type="button"
                     onClick={() => !isUploadingMedia && galleryInputRef.current?.click()}
                     disabled={isUploadingMedia}
                     aria-label="Gallery photo"
-                    className="p-1 sm:p-1.5 hover:opacity-80 active:scale-95 transition-all cursor-pointer text-white disabled:opacity-50"
+                    className={`p-1 sm:p-1.5 hover:opacity-80 active:scale-95 transition-all cursor-pointer disabled:opacity-50 ${
+                      isMonthsaryTheme ? 'text-[#7D2240]' : 'text-white'
+                    }`}
                     title={isUploadingMedia ? 'Sending photos...' : 'Send image (select up to 3)'}
                   >
                     {isUploadingMedia ? (
-                      <Loader2 className="w-[19px] h-[19px] sm:w-[20px] sm:h-[20px] animate-spin text-[#B6A4DC]" />
+                      <Loader2
+                        className={`w-[19px] h-[19px] sm:w-[20px] sm:h-[20px] animate-spin ${
+                          isMonthsaryTheme ? 'text-[#9D3153]' : 'text-[#B6A4DC]'
+                        }`}
+                      />
                     ) : (
                       <Image className="w-[19px] h-[19px] sm:w-[20px] sm:h-[20px] stroke-[1.8]" />
                     )}

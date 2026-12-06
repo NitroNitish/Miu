@@ -1,11 +1,12 @@
 import React, { createContext, useContext, useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { Message, PartnerProfile, UserProfile } from '../types';
+import { Message, PartnerProfile, UserProfile, ChatThemeKey, ConversationSurprise } from '../types';
 import { initialPartnerProfile, initialUserProfile } from '../data/mockData';
 import { useAuth } from './AuthContext';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { RealtimeChannel } from '@supabase/supabase-js';
 
 const PAGE_SIZE = 30;
+const MONTHSARY_EVENT_KEY = '3_month_monthsary';
 
 interface ChatContextType {
   messages: Message[];
@@ -46,6 +47,14 @@ interface ChatContextType {
   broadcastTyping: (isTyping: boolean) => void;
   uploadMediaFile: (file: File | Blob, bucket?: 'chat-media' | 'voice-messages') => Promise<string | null>;
   markChatAsSeen: () => Promise<void>;
+  activeChatTheme: ChatThemeKey;
+  activeSurprise: ConversationSurprise | null;
+  shouldShowSurprisePopup: boolean;
+  themeExpiresAt: string | null;
+  isOpeningSurprise: boolean;
+  openMonthsarySurprise: () => Promise<boolean>;
+  dismissMonthsarySurprise: () => Promise<void>;
+  checkAndExpireThemeIfDue: () => Promise<void>;
 }
 
 const ChatContext = createContext<ChatContextType | undefined>(undefined);
@@ -79,20 +88,37 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
     viewCount?: number;
   } | null>(null);
 
+  // Monthsary Surprise & Shared Temporary Theme State
+  const [activeChatTheme, setActiveChatTheme] = useState<ChatThemeKey>('default');
+  const [activeSurprise, setActiveSurprise] = useState<ConversationSurprise | null>(null);
+  const [shouldShowSurprisePopup, setShouldShowSurprisePopup] = useState<boolean>(false);
+  const [themeExpiresAt, setThemeExpiresAt] = useState<string | null>(null);
+  const [isOpeningSurprise, setIsOpeningSurprise] = useState<boolean>(false);
+
   const presenceChannelRef = useRef<RealtimeChannel | null>(null);
   const messageChannelRef = useRef<RealtimeChannel | null>(null);
+  const themeChannelRef = useRef<RealtimeChannel | null>(null);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const expiryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const serverClockOffsetRef = useRef<number>(0);
 
   // Refs for tracking active state during async operations
   const activeConversationIdRef = useRef<string | null>(null);
   const messagesRef = useRef<Message[]>(messages);
   messagesRef.current = messages;
 
+  const activeSurpriseRef = useRef<ConversationSurprise | null>(activeSurprise);
+  activeSurpriseRef.current = activeSurprise;
+
   const hasMoreRef = useRef<boolean>(hasMoreMessages);
   hasMoreRef.current = hasMoreMessages;
 
   const isLoadingOlderRef = useRef<boolean>(isLoadingOlder);
   isLoadingOlderRef.current = isLoadingOlder;
+
+  const getServerNowMs = useCallback(() => {
+    return Date.now() + serverClockOffsetRef.current;
+  }, []);
 
   // Clean up legacy localStorage key once on mount
   useEffect(() => {
@@ -167,35 +193,220 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
     [authUser]
   );
 
+  // Helper to apply authoritative surprise/theme payload from server or realtime
+  const applySurprisePayload = useCallback(
+    (payload: {
+      surprise?: ConversationSurprise | null;
+      has_viewed_popup?: boolean;
+      active_theme?: string;
+      theme_expires_at?: string | null;
+      server_now?: string;
+    }) => {
+      if (payload.server_now) {
+        const parsedServerMs = Date.parse(payload.server_now);
+        if (!isNaN(parsedServerMs)) {
+          serverClockOffsetRef.current = parsedServerMs - Date.now();
+        }
+      }
+
+      const surprise = payload.surprise || null;
+      const expiresAt = payload.theme_expires_at ?? surprise?.expires_at ?? null;
+      const serverNow = getServerNowMs();
+      const isAlreadyExpired =
+        surprise?.status === 'expired' ||
+        (Boolean(expiresAt) && Date.parse(expiresAt!) <= serverNow);
+
+      if (surprise) {
+        setActiveSurprise(isAlreadyExpired ? { ...surprise, status: 'expired' } : surprise);
+      }
+
+      if (isAlreadyExpired) {
+        const prevTheme = (surprise?.previous_theme as ChatThemeKey) || 'default';
+        setActiveChatTheme(prevTheme);
+        setThemeExpiresAt(null);
+        setShouldShowSurprisePopup(false);
+        return;
+      }
+
+      const nextTheme = (payload.active_theme as ChatThemeKey) || 'default';
+      setActiveChatTheme(nextTheme);
+      setThemeExpiresAt(nextTheme === 'monthsary_rose' ? expiresAt : null);
+
+      if (typeof payload.has_viewed_popup === 'boolean') {
+        const shouldShow =
+          !payload.has_viewed_popup &&
+          Boolean(surprise) &&
+          surprise?.status !== 'expired';
+        setShouldShowSurprisePopup(shouldShow);
+      }
+    },
+    [getServerNowMs]
+  );
+
+  // Authoritative expiry check (callable by watchdog timer or visibility resume)
+  const checkAndExpireThemeIfDue = useCallback(async () => {
+    const convId = connection?.conversation_id;
+    if (!convId || !authUser) return;
+
+    if (!isSupabaseConfigured) {
+      try {
+        const raw = localStorage.getItem(`miu_demo_surprise_${convId}`);
+        if (!raw) return;
+        const parsed = JSON.parse(raw) as ConversationSurprise;
+        if (parsed.status === 'active' && parsed.expires_at && Date.parse(parsed.expires_at) <= Date.now()) {
+          const expired: ConversationSurprise = { ...parsed, status: 'expired' };
+          localStorage.setItem(`miu_demo_surprise_${convId}`, JSON.stringify(expired));
+          setActiveSurprise(expired);
+          setActiveChatTheme(parsed.previous_theme || 'default');
+          setThemeExpiresAt(null);
+          setShouldShowSurprisePopup(false);
+        }
+      } catch {
+        // Ignore storage errors
+      }
+      return;
+    }
+
+    try {
+      const { data, error } = await supabase.rpc('expire_conversation_surprise_if_needed', {
+        p_conversation_id: convId,
+      });
+      if (!error && data && activeConversationIdRef.current === convId) {
+        const nextTheme = (data.active_theme as ChatThemeKey) || 'default';
+        setActiveChatTheme(nextTheme);
+        setThemeExpiresAt(data.theme_expires_at || null);
+        if (data.expired_count > 0 || nextTheme === 'default') {
+          setShouldShowSurprisePopup(false);
+          setActiveSurprise((prev) => (prev ? { ...prev, status: 'expired' } : prev));
+          if (presenceChannelRef.current) {
+            presenceChannelRef.current.send({
+              type: 'broadcast',
+              event: 'theme_sync',
+              payload: {
+                conversationId: convId,
+                activeTheme: nextTheme,
+                expiresAt: null,
+                status: 'expired',
+              },
+            });
+          }
+        }
+      }
+    } catch (err) {
+      console.warn('Could not check surprise expiry:', err);
+    }
+  }, [connection?.conversation_id, authUser]);
+
   // Load Initial Messages and Setup Realtime for the Active Conversation
   useEffect(() => {
-    if (!isSupabaseConfigured || !connection?.conversation_id || !authUser) {
+    if (!authUser) {
       setMessages([]);
       setIsInitialLoading(false);
       setHasMoreMessages(false);
+      setActiveChatTheme('default');
+      setActiveSurprise(null);
+      setShouldShowSurprisePopup(false);
+      setThemeExpiresAt(null);
+      return;
+    }
+
+    // Demo / Offline Fallback Mode
+    if (!isSupabaseConfigured) {
+      const demoConvId = connection?.conversation_id || 'demo-conversation';
+      activeConversationIdRef.current = demoConvId;
+      setMessages([]);
+      setIsInitialLoading(false);
+      setHasMoreMessages(false);
+
+      try {
+        const storageKey = `miu_demo_surprise_${demoConvId}`;
+        const viewKey = `miu_demo_surprise_view_${demoConvId}_${authUser.id}`;
+        const existingRaw = localStorage.getItem(storageKey);
+        const viewed = Boolean(localStorage.getItem(viewKey));
+
+        let surprise: ConversationSurprise;
+        if (existingRaw) {
+          surprise = JSON.parse(existingRaw) as ConversationSurprise;
+        } else {
+          surprise = {
+            id: `demo-surprise-${demoConvId}`,
+            conversation_id: demoConvId,
+            event_key: MONTHSARY_EVENT_KEY,
+            title: 'Happy 3 Months of Us',
+            subtitle:
+              'Ninety days of little laughs, quiet moments, and choosing each other every single day.',
+            theme_key: 'monthsary_rose',
+            previous_theme: 'default',
+            status: 'pending',
+          };
+          localStorage.setItem(storageKey, JSON.stringify(surprise));
+        }
+
+        if (surprise.status === 'active' && surprise.expires_at && Date.parse(surprise.expires_at) <= Date.now()) {
+          surprise = { ...surprise, status: 'expired' };
+          localStorage.setItem(storageKey, JSON.stringify(surprise));
+        }
+
+        setActiveSurprise(surprise);
+        setActiveChatTheme(surprise.status === 'active' ? surprise.theme_key : surprise.previous_theme || 'default');
+        setThemeExpiresAt(surprise.status === 'active' ? surprise.expires_at || null : null);
+        setShouldShowSurprisePopup(!viewed && surprise.status !== 'expired');
+      } catch {
+        // Ignore storage errors
+      }
+      return;
+    }
+
+    if (!connection?.conversation_id) {
+      setMessages([]);
+      setIsInitialLoading(false);
+      setHasMoreMessages(false);
+      setActiveChatTheme('default');
+      setActiveSurprise(null);
+      setShouldShowSurprisePopup(false);
+      setThemeExpiresAt(null);
       return;
     }
 
     const conversationId = connection.conversation_id;
     activeConversationIdRef.current = conversationId;
 
-    // Immediately reset state for conversation switching so old messages never bleed through
+    // Immediately reset state for conversation switching so old messages/themes never bleed through
     setMessages([]);
     setIsInitialLoading(true);
     setHasMoreMessages(true);
+    setActiveChatTheme('default');
+    setActiveSurprise(null);
+    setShouldShowSurprisePopup(false);
+    setThemeExpiresAt(null);
 
-    // 1. Fetch initial message history (latest 30 messages)
+    // 1. Fetch initial message history (latest 30 messages) + Monthsary surprise/theme state in parallel
     const loadInitialConversation = async () => {
       try {
-        const { data: dbMessages, error } = await supabase
-          .from('messages')
-          .select('*')
-          .eq('conversation_id', conversationId)
-          .order('created_at', { ascending: false })
-          .limit(PAGE_SIZE);
+        const [messagesResult, surpriseResult] = await Promise.all([
+          supabase
+            .from('messages')
+            .select('*')
+            .eq('conversation_id', conversationId)
+            .order('created_at', { ascending: false })
+            .limit(PAGE_SIZE),
+          supabase.rpc('get_conversation_surprise_state', {
+            p_conversation_id: conversationId,
+            p_event_key: MONTHSARY_EVENT_KEY,
+          }),
+        ]);
 
-        // Guard against race conditions if conversation switched while request was in-flight
+        // Guard against race conditions if conversation switched while requests were in-flight
         if (activeConversationIdRef.current !== conversationId) return;
+
+        // Hydrate surprise & shared theme state cleanly without interrupting messaging
+        if (!surpriseResult.error && surpriseResult.data) {
+          applySurprisePayload(surpriseResult.data);
+        } else if (surpriseResult.error) {
+          console.warn('Monthsary surprise RPC unavailable (run migrate_monthsary_surprise.sql):', surpriseResult.error.message);
+        }
+
+        const { data: dbMessages, error } = messagesResult;
 
         if (error) {
           console.error('Error loading messages from Supabase:', error);
@@ -381,6 +592,32 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
           );
         }
       })
+      .on('broadcast', { event: 'theme_sync' }, (payload) => {
+        if (payload.payload?.conversationId !== conversationId) return;
+        const incomingTheme = (payload.payload?.activeTheme as ChatThemeKey) || 'default';
+        const incomingExpiresAt = (payload.payload?.expiresAt as string | null) || null;
+        if (payload.payload?.serverNow) {
+          const parsed = Date.parse(payload.payload.serverNow);
+          if (!isNaN(parsed)) {
+            serverClockOffsetRef.current = parsed - Date.now();
+          }
+        }
+        const isExpired =
+          payload.payload?.status === 'expired' ||
+          (incomingExpiresAt && Date.parse(incomingExpiresAt) <= getServerNowMs());
+        if (isExpired || incomingTheme === 'default') {
+          setActiveChatTheme('default');
+          setThemeExpiresAt(null);
+          setShouldShowSurprisePopup(false);
+          setActiveSurprise((prev) => (prev ? { ...prev, status: 'expired' } : prev));
+        } else {
+          setActiveChatTheme(incomingTheme);
+          setThemeExpiresAt(incomingExpiresAt);
+          if (payload.payload?.surprise) {
+            setActiveSurprise(payload.payload.surprise);
+          }
+        }
+      })
       .subscribe(async (status) => {
         if (status === 'SUBSCRIBED') {
           await presenceChannel.track({
@@ -391,7 +628,71 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
       });
 
-    // Untrack presence when tab is hidden or page is closed, re-track when visible
+    // 4. Setup Realtime Subscription for shared conversation theme & surprise updates
+    const themeChannel = supabase
+      .channel(`chat_theme_${conversationId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'conversations',
+          filter: `id=eq.${conversationId}`,
+        },
+        (payload) => {
+          if (activeConversationIdRef.current !== conversationId) return;
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          const updatedConv = payload.new as any;
+          const nextTheme = (updatedConv?.active_theme as ChatThemeKey) || 'default';
+          const expiresAt = (updatedConv?.theme_expires_at as string | null) || null;
+          const isExpired =
+            nextTheme === 'default' ||
+            (Boolean(expiresAt) && Date.parse(expiresAt!) <= getServerNowMs());
+
+          if (isExpired) {
+            setActiveChatTheme((updatedConv?.previous_theme as ChatThemeKey) || 'default');
+            setThemeExpiresAt(null);
+            setShouldShowSurprisePopup(false);
+          } else {
+            setActiveChatTheme(nextTheme);
+            setThemeExpiresAt(expiresAt);
+          }
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'conversation_surprises',
+          filter: `conversation_id=eq.${conversationId}`,
+        },
+        (payload) => {
+          if (activeConversationIdRef.current !== conversationId) return;
+          if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
+            const s = payload.new as ConversationSurprise;
+            if (s.event_key !== MONTHSARY_EVENT_KEY) return;
+            const isExpired =
+              s.status === 'expired' ||
+              (Boolean(s.expires_at) && Date.parse(s.expires_at!) <= getServerNowMs());
+
+            setActiveSurprise(isExpired ? { ...s, status: 'expired' } : s);
+            if (s.status === 'active' && !isExpired) {
+              setActiveChatTheme(s.theme_key || 'monthsary_rose');
+              setThemeExpiresAt(s.expires_at || null);
+            } else if (isExpired) {
+              setActiveChatTheme(s.previous_theme || 'default');
+              setThemeExpiresAt(null);
+              setShouldShowSurprisePopup(false);
+            }
+          }
+        }
+      )
+      .subscribe();
+
+    themeChannelRef.current = themeChannel;
+
+    // Untrack presence when tab is hidden or page is closed, re-track & re-check expiry when visible
     const handleVisibilityChange = async () => {
       if (!presenceChannelRef.current) return;
       if (document.hidden) {
@@ -401,6 +702,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
           console.error('Error untracking presence:', err);
         }
       } else {
+        checkAndExpireThemeIfDue();
         try {
           await presenceChannelRef.current.track({
             online_at: new Date().toISOString(),
@@ -426,6 +728,10 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('beforeunload', handleBeforeUnload);
       supabase.removeChannel(messageChannel);
+      if (themeChannelRef.current) {
+        supabase.removeChannel(themeChannelRef.current);
+        themeChannelRef.current = null;
+      }
       if (presenceChannelRef.current) {
         presenceChannelRef.current.untrack();
         supabase.removeChannel(presenceChannelRef.current);
@@ -433,7 +739,15 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
     };
-  }, [connection?.conversation_id, authUser, dbMessageToUI, updatePartnerStatus]);
+  }, [
+    connection?.conversation_id,
+    authUser,
+    dbMessageToUI,
+    updatePartnerStatus,
+    applySurprisePayload,
+    checkAndExpireThemeIfDue,
+    getServerNowMs,
+  ]);
 
   // Cursor-based Pagination: Fetch 30 older messages when scrolling to top
   const loadOlderMessages = useCallback(async (): Promise<boolean> => {
@@ -895,6 +1209,151 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }, 1500);
   };
 
+  // Automatic 24-Hour Expiry Watchdog while conversation is loaded
+  useEffect(() => {
+    if (expiryTimerRef.current) {
+      clearTimeout(expiryTimerRef.current);
+      expiryTimerRef.current = null;
+    }
+
+    if (activeChatTheme === 'default' || !themeExpiresAt) return;
+
+    const expiresMs = Date.parse(themeExpiresAt);
+    if (isNaN(expiresMs)) return;
+
+    const remainingMs = expiresMs - getServerNowMs();
+    if (remainingMs <= 0) {
+      checkAndExpireThemeIfDue();
+      return;
+    }
+
+    // Clamp timeout to JS 32-bit timer max; re-check cleanly if near 24h boundary
+    const waitMs = Math.min(remainingMs + 350, 2147483647);
+    expiryTimerRef.current = setTimeout(() => {
+      checkAndExpireThemeIfDue();
+    }, waitMs);
+
+    return () => {
+      if (expiryTimerRef.current) {
+        clearTimeout(expiryTimerRef.current);
+        expiryTimerRef.current = null;
+      }
+    };
+  }, [activeChatTheme, themeExpiresAt, getServerNowMs, checkAndExpireThemeIfDue]);
+
+  // Open Surprise -> records per-user view & activates 24h shared romantic theme
+  const openMonthsarySurprise = useCallback(async (): Promise<boolean> => {
+    const currentSurprise = activeSurpriseRef.current;
+    if (!authUser || !currentSurprise) {
+      setShouldShowSurprisePopup(false);
+      return false;
+    }
+
+    setIsOpeningSurprise(true);
+
+    if (!isSupabaseConfigured) {
+      const demoConvId = connection?.conversation_id || 'demo-conversation';
+      const storageKey = `miu_demo_surprise_${demoConvId}`;
+      const viewKey = `miu_demo_surprise_view_${demoConvId}_${authUser.id}`;
+      const nowIso = new Date().toISOString();
+      const expiresIso = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+
+      const updated: ConversationSurprise =
+        currentSurprise.status === 'pending'
+          ? {
+              ...currentSurprise,
+              status: 'active',
+              activated_by: authUser.id,
+              activated_at: nowIso,
+              expires_at: expiresIso,
+            }
+          : currentSurprise;
+
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(updated));
+        localStorage.setItem(viewKey, nowIso);
+      } catch {
+        // Ignore storage errors
+      }
+
+      setActiveSurprise(updated);
+      if (updated.status === 'active') {
+        setActiveChatTheme(updated.theme_key || 'monthsary_rose');
+        setThemeExpiresAt(updated.expires_at || expiresIso);
+      }
+      setShouldShowSurprisePopup(false);
+      setIsOpeningSurprise(false);
+      return true;
+    }
+
+    try {
+      const { data, error } = await supabase.rpc('open_conversation_surprise', {
+        p_surprise_id: currentSurprise.id,
+      });
+
+      if (error || !data) {
+        console.error('Error opening monthsary surprise:', error);
+        setShouldShowSurprisePopup(false);
+        return false;
+      }
+
+      applySurprisePayload(data);
+      setShouldShowSurprisePopup(false);
+
+      // Broadcast instant theme sync to partner's active device
+      if (presenceChannelRef.current && connection?.conversation_id) {
+        presenceChannelRef.current.send({
+          type: 'broadcast',
+          event: 'theme_sync',
+          payload: {
+            conversationId: connection.conversation_id,
+            activeTheme: data.active_theme,
+            expiresAt: data.theme_expires_at,
+            surprise: data.surprise,
+            status: data.surprise?.status,
+            serverNow: data.server_now,
+          },
+        });
+      }
+
+      return true;
+    } catch (err) {
+      console.error('Failed to open monthsary surprise:', err);
+      setShouldShowSurprisePopup(false);
+      return false;
+    } finally {
+      setIsOpeningSurprise(false);
+    }
+  }, [authUser, connection?.conversation_id, applySurprisePayload]);
+
+  // Dismiss Surprise Popup without resetting or disturbing partner's popup state
+  const dismissMonthsarySurprise = useCallback(async () => {
+    const currentSurprise = activeSurpriseRef.current;
+    setShouldShowSurprisePopup(false);
+    if (!authUser || !currentSurprise) return;
+
+    if (!isSupabaseConfigured) {
+      const demoConvId = connection?.conversation_id || 'demo-conversation';
+      try {
+        localStorage.setItem(
+          `miu_demo_surprise_view_${demoConvId}_${authUser.id}`,
+          new Date().toISOString()
+        );
+      } catch {
+        // Ignore
+      }
+      return;
+    }
+
+    try {
+      await supabase.rpc('dismiss_conversation_surprise', {
+        p_surprise_id: currentSurprise.id,
+      });
+    } catch (err) {
+      console.warn('Error dismissing monthsary surprise:', err);
+    }
+  }, [authUser, connection?.conversation_id]);
+
   // Compute active user profile for UI
   const activeUserProfile: UserProfile = {
     name: authUser?.display_name || initialUserProfile.name,
@@ -934,6 +1393,14 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
         broadcastTyping,
         uploadMediaFile,
         markChatAsSeen,
+        activeChatTheme,
+        activeSurprise,
+        shouldShowSurprisePopup,
+        themeExpiresAt,
+        isOpeningSurprise,
+        openMonthsarySurprise,
+        dismissMonthsarySurprise,
+        checkAndExpireThemeIfDue,
       }}
     >
       {children}
