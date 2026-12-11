@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Camera, Mic, Image, Send, X, Trash2, Reply, AlertCircle, Loader2, Heart } from 'lucide-react';
+import { Camera, Mic, Image, Video, Send, X, Trash2, Reply, AlertCircle, Loader2, Heart } from 'lucide-react';
 import { AttachmentSheet } from './AttachmentSheet';
 import { CameraCaptureModal } from './CameraCaptureModal';
 import { Message } from '../../types';
@@ -12,7 +12,8 @@ interface MessageComposerProps {
     url: string,
     type: 'image' | 'video' | 'view_once',
     caption?: string,
-    viewLimit?: number
+    viewLimit?: number,
+    duration?: number
   ) => void;
   onSendVoice: (audioData: { blob: Blob; url: string; duration: number }) => void;
   replyingTo: Message | null;
@@ -37,6 +38,7 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [audioLevels, setAudioLevels] = useState<number[]>([30, 60, 45, 80, 50, 70, 40, 65, 55, 35]);
   const [micError, setMicError] = useState<string | null>(null);
+  const [mediaError, setMediaError] = useState<string | null>(null);
 
   // Direct Camera Capture & View Once Modal State
   const [capturedPhotoUrl, setCapturedPhotoUrl] = useState<string | null>(null);
@@ -46,6 +48,7 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const galleryInputRef = useRef<HTMLInputElement>(null);
+  const videoInputRef = useRef<HTMLInputElement>(null);
   const typingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Audio recording refs
@@ -302,33 +305,75 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
     return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
   };
 
+  const extractVideoDuration = (file: File): Promise<number | undefined> => {
+    return new Promise((resolve) => {
+      const objectUrl = URL.createObjectURL(file);
+      const video = document.createElement('video');
+      video.preload = 'metadata';
+
+      const cleanup = (result?: number) => {
+        clearTimeout(timeoutId);
+        video.onloadedmetadata = null;
+        video.onerror = null;
+        URL.revokeObjectURL(objectUrl);
+        resolve(result);
+      };
+
+      const timeoutId = setTimeout(() => cleanup(undefined), 3000);
+
+      video.onloadedmetadata = () => {
+        const dur = Number.isFinite(video.duration) && video.duration > 0 ? Math.round(video.duration) : undefined;
+        cleanup(dur);
+      };
+      video.onerror = () => cleanup(undefined);
+      video.src = objectUrl;
+    });
+  };
+
   const handleMediaUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const rawFiles = Array.from(e.target.files || []);
     if (rawFiles.length === 0) return;
 
     // Reset input so user can choose same files again if needed
     e.target.value = '';
+    setMediaError(null);
 
-    // Allow user to select and send up to 3 photos at once
+    // Allow user to select and send up to 3 media files at once
     const filesToUpload = rawFiles.slice(0, 3);
     setIsUploadingMedia(true);
 
     try {
       for (const file of filesToUpload) {
-        const isVideo = file.type.startsWith('video');
+        const isVideo = file.type.startsWith('video') || /\.(mp4|mov|webm|m4v|3gp|avi)$/i.test(file.name);
 
         if (isVideo) {
-          const reader = new FileReader();
-          await new Promise<void>((resolve) => {
-            reader.onload = () => {
-              if (typeof reader.result === 'string') {
-                onSendMedia(reader.result, 'video');
-              }
-              resolve();
-            };
-            reader.onerror = () => resolve();
-            reader.readAsDataURL(file);
-          });
+          const videoDuration = await extractVideoDuration(file);
+          let finalVideoUrl: string | null = null;
+
+          try {
+            finalVideoUrl = await uploadMediaFile(file, 'chat-media');
+          } catch {
+            finalVideoUrl = null;
+          }
+
+          if (!finalVideoUrl) {
+            // Safe inline fallback only when file size won't overwhelm DB/Realtime payloads
+            const maxInlineBytes = 4.5 * 1024 * 1024;
+            if (file.size <= maxInlineBytes) {
+              finalVideoUrl = await new Promise<string | null>((resolve) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : null);
+                reader.onerror = () => resolve(null);
+                reader.readAsDataURL(file);
+              });
+            } else {
+              setMediaError('Video is larger than 4.5 MB and cloud storage upload failed. Please choose a shorter clip.');
+            }
+          }
+
+          if (finalVideoUrl) {
+            onSendMedia(finalVideoUrl, 'video', undefined, undefined, videoDuration);
+          }
         } else {
           // Compress photo using canvas to ~120-200KB for fast, pristine delivery
           const { blob, dataUrl } = await compressImage(file, 1400, 0.82);
@@ -422,12 +467,33 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
         multiple
         className="hidden"
       />
+      <input
+        type="file"
+        ref={videoInputRef}
+        onChange={handleMediaUpload}
+        accept="video/*"
+        multiple
+        className="hidden"
+      />
 
-      {/* Mic Error Notice */}
-      {micError && (
-        <div className="px-4 py-2 bg-red-950/80 border-b border-red-800 text-red-300 text-xs flex items-center gap-2 animate-fade-in">
-          <AlertCircle className="w-4 h-4 shrink-0" />
-          <span>{micError}</span>
+      {/* Mic or Media Error Notice */}
+      {(micError || mediaError) && (
+        <div className="px-4 py-2 bg-red-950/80 border-b border-red-800 text-red-300 text-xs flex items-center justify-between gap-2 animate-fade-in">
+          <div className="flex items-center gap-2 min-w-0">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{mediaError || micError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setMicError(null);
+              setMediaError(null);
+            }}
+            className="text-red-300/80 hover:text-white p-0.5 shrink-0 cursor-pointer"
+            aria-label="Dismiss notice"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
         </div>
       )}
 
@@ -629,16 +695,16 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
                     isMonthsaryTheme ? 'text-[#E8A6B6]' : 'text-neutral-300'
                   }`}
                 >
-                  {/* Secondary Gallery Action inside Pill */}
+                  {/* Secondary Gallery & Video Actions inside Pill */}
                   <button
                     type="button"
                     onClick={() => !isUploadingMedia && galleryInputRef.current?.click()}
                     disabled={isUploadingMedia}
-                    aria-label="Gallery photo"
+                    aria-label="Gallery media"
                     className={`p-1.5 rounded-full hover:opacity-85 active:scale-95 transition-all cursor-pointer disabled:opacity-50 ${
                       isMonthsaryTheme ? 'text-[#D696A6] hover:text-[#FFF1F3]' : 'text-neutral-300 hover:text-white'
                     }`}
-                    title={isUploadingMedia ? 'Sending photos...' : 'Send image (select up to 3)'}
+                    title={isUploadingMedia ? 'Uploading media...' : 'Send photo or video (up to 3)'}
                   >
                     {isUploadingMedia ? (
                       <Loader2
@@ -649,6 +715,18 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
                     ) : (
                       <Image className="w-[19px] h-[19px] sm:w-[20px] sm:h-[20px] stroke-[1.8]" />
                     )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => !isUploadingMedia && videoInputRef.current?.click()}
+                    disabled={isUploadingMedia}
+                    aria-label="Send video"
+                    className={`p-1.5 rounded-full hover:opacity-85 active:scale-95 transition-all cursor-pointer disabled:opacity-50 ${
+                      isMonthsaryTheme ? 'text-[#D696A6] hover:text-[#FFF1F3]' : 'text-neutral-300 hover:text-white'
+                    }`}
+                    title={isUploadingMedia ? 'Uploading video...' : 'Send video'}
+                  >
+                    <Video className="w-[19px] h-[19px] sm:w-[20px] sm:h-[20px] stroke-[1.8]" />
                   </button>
                 </div>
               )}

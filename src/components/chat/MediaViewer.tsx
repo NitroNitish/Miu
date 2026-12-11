@@ -28,10 +28,15 @@ export const MediaViewer: React.FC<MediaViewerProps> = ({ item, onClose, onShowT
 
   if (!item) return null;
 
+  const isVideo =
+    item.type === 'video' ||
+    item.url.startsWith('data:video') ||
+    /\.(mp4|mov|webm|m4v|3gp|avi)(\?|$)/i.test(item.url);
+
   const handleDownload = () => {
     const link = document.createElement('a');
     link.href = item.url;
-    link.download = `miu-media-${item.id}.jpg`;
+    link.download = `miu-media-${item.id}.${isVideo ? 'mp4' : 'jpg'}`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -40,8 +45,8 @@ export const MediaViewer: React.FC<MediaViewerProps> = ({ item, onClose, onShowT
 
   const handleShareToChat = () => {
     sendMessage({
-      content: item.caption || 'Shared photo',
-      type: 'image',
+      content: item.caption || (isVideo ? 'Shared video' : 'Shared photo'),
+      type: isVideo ? 'video' : 'image',
       mediaUrl: item.url,
     });
     onShowToast('Shared to conversation');
@@ -77,19 +82,30 @@ export const MediaViewer: React.FC<MediaViewerProps> = ({ item, onClose, onShowT
         </div>
       </div>
 
-      {/* Main Image Content */}
+      {/* Main Media Content */}
       <div className="flex-1 flex flex-col items-center justify-center max-w-4xl mx-auto w-full p-2 overflow-hidden my-auto">
-        <img
-          src={item.url}
-          alt={item.caption || 'Media view'}
-          className="max-h-[70vh] max-w-full object-contain rounded-2xl shadow-2xl"
-        />
-
-        {item.caption && (
-          <p className="mt-4 text-xs sm:text-sm text-neutral-300 text-center max-w-md px-4 font-light">
-            {item.caption}
-          </p>
+        {isVideo ? (
+          <video
+            src={item.url}
+            controls
+            autoPlay
+            playsInline
+            className="max-h-[70vh] max-w-full rounded-2xl shadow-2xl bg-black"
+          />
+        ) : (
+          <img
+            src={item.url}
+            alt={item.caption || 'Media view'}
+            className="max-h-[70vh] max-w-full object-contain rounded-2xl shadow-2xl"
+          />
         )}
+
+        {item.caption &&
+          !/\.(jpe?g|png|webp|gif|heic|mp4|mov|webm|m4v|3gp|avi)$/i.test(item.caption.trim()) && (
+            <p className="mt-4 text-xs sm:text-sm text-neutral-300 text-center max-w-md px-4 font-light">
+              {item.caption}
+            </p>
+          )}
       </div>
 
       {/* Bottom Actions Bar */}
@@ -107,7 +123,7 @@ export const MediaViewer: React.FC<MediaViewerProps> = ({ item, onClose, onShowT
           className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white text-black text-xs font-medium hover:bg-neutral-200 transition-colors cursor-pointer"
         >
           <Download className="w-4 h-4" />
-          <span>Save Image</span>
+          <span>{isVideo ? 'Save Video' : 'Save Image'}</span>
         </button>
       </div>
     </div>

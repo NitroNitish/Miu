@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { Reply, Trash2, Copy, Smile, Eye, EyeOff, Sparkles, Ban, Edit3, Plus, RotateCcw } from 'lucide-react';
+import { Reply, Trash2, Copy, Smile, Eye, EyeOff, Sparkles, Ban, Edit3, Plus, RotateCcw, Play } from 'lucide-react';
 import { Message } from '../../types';
 import { VoiceMessage } from './VoiceMessage';
 import { EmojiLibraryModal } from './EmojiLibraryModal';
@@ -18,7 +18,7 @@ interface MessageBubbleProps {
   onReply: (msg: Message) => void;
   onCopy: (text: string) => void;
   onEdit?: (msg: Message) => void;
-  onOpenMedia?: (url: string) => void;
+  onOpenMedia?: (url: string, type?: 'image' | 'video', caption?: string) => void;
   onOpenViewOnce?: (messageId: string, url: string, viewLimit?: number, viewCount?: number) => void;
   onNavigateToOriginal?: (messageId: string) => void;
   isHighlighted?: boolean;
@@ -260,7 +260,11 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   };
 
   const isViewOnceMsg = message.type === 'view_once' || Boolean(message.isViewOnce);
-  const mediaSrc = message.mediaUrl || (message.content?.startsWith('data:image') ? message.content : null);
+  const mediaSrc =
+    message.mediaUrl ||
+    (message.content?.startsWith('data:image') || message.content?.startsWith('data:video')
+      ? message.content
+      : null);
 
   const isExpired = Boolean(
     message.isViewed ||
@@ -272,8 +276,8 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
     if (message.isDeletedForEveryone) return;
     if (isViewOnceMsg && !isExpired && mediaSrc && onOpenViewOnce) {
       onOpenViewOnce(message.id, mediaSrc, message.viewLimit, message.viewCount);
-    } else if (message.type === 'image' && !isViewOnceMsg && mediaSrc && onOpenMedia) {
-      onOpenMedia(mediaSrc);
+    } else if ((message.type === 'image' || message.type === 'video') && !isViewOnceMsg && mediaSrc && onOpenMedia) {
+      onOpenMedia(mediaSrc, message.type, message.content);
     }
   };
 
@@ -427,7 +431,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
               ? 'bg-gradient-to-br from-[#1C1A24] via-[#16151E] to-[#111116] border border-[#B6A4DC]/30 text-white shadow-[0_4px_24px_rgba(0,0,0,0.5)]'
               : 'bg-[#262626] text-white'
           } ${
-            message.type === 'image'
+            message.type === 'image' || message.type === 'video'
               ? 'p-1.5'
               : 'px-3.5 py-2 sm:px-4 sm:py-2.5'
           }`}
@@ -538,21 +542,71 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
           )}
 
           {/* IMAGE MESSAGE */}
-          {message.type === 'image' && !isViewOnceMsg && message.mediaUrl && (
+          {message.type === 'image' && !isViewOnceMsg && mediaSrc && (
             <div
               onClick={handleBubbleClick}
               className="cursor-pointer group/img relative rounded-[20px] overflow-hidden"
             >
               <img
-                src={message.mediaUrl}
+                src={mediaSrc}
                 alt="Shared media"
                 className="w-full max-h-84 object-cover rounded-[20px] transition-transform duration-200 group-hover/img:scale-[1.01]"
                 loading="lazy"
               />
               {message.content &&
+                !message.content.startsWith('data:image') &&
                 message.content !== 'Shared image' &&
                 message.content !== 'Shared media' &&
-                !/\.(jpe?g|png|webp|gif|heic|mp4|mov)$/i.test(message.content.trim()) && (
+                !/\.(jpe?g|png|webp|gif|heic|mp4|mov|webm|m4v|3gp|avi)$/i.test(message.content.trim()) && (
+                  <p
+                    className={`text-[14px] px-3 py-2 leading-relaxed select-text ${
+                      isMonthsaryTheme ? 'text-[#FFF1F3]' : 'text-white'
+                    }`}
+                  >
+                    {message.content}
+                  </p>
+              )}
+            </div>
+          )}
+
+          {/* VIDEO MESSAGE */}
+          {message.type === 'video' && !isViewOnceMsg && mediaSrc && (
+            <div
+              onClick={handleBubbleClick}
+              className="cursor-pointer group/vid relative rounded-[20px] overflow-hidden bg-black/80"
+            >
+              <div className="relative rounded-[20px] overflow-hidden bg-black">
+                <video
+                  src={`${mediaSrc}#t=0.1`}
+                  muted
+                  playsInline
+                  preload="metadata"
+                  className="w-full max-h-84 min-w-[200px] sm:min-w-[240px] object-cover rounded-[20px] transition-transform duration-200 group-hover/vid:scale-[1.01]"
+                />
+                {/* Center Play Badge */}
+                <div className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover/vid:bg-black/30 transition-colors">
+                  <div
+                    className={`w-12 h-12 rounded-full flex items-center justify-center backdrop-blur-md border shadow-lg transition-transform duration-200 group-hover/vid:scale-105 ${
+                      isMonthsaryTheme
+                        ? 'bg-[#3A0A16]/75 border-[#F4B6C4]/40 text-[#FFF1F3]'
+                        : 'bg-black/60 border-white/25 text-white'
+                    }`}
+                  >
+                    <Play className="w-5 h-5 fill-current ml-0.5" />
+                  </div>
+                </div>
+                {/* Duration / Video Tag */}
+                <div className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-full bg-black/65 backdrop-blur-sm border border-white/10 text-[11px] font-medium text-white tabular-nums">
+                  {typeof message.duration === 'number' && message.duration > 0
+                    ? `${Math.floor(message.duration / 60)}:${(message.duration % 60).toString().padStart(2, '0')}`
+                    : 'Video'}
+                </div>
+              </div>
+              {message.content &&
+                !message.content.startsWith('data:video') &&
+                message.content !== 'Shared video' &&
+                message.content !== 'Shared media' &&
+                !/\.(jpe?g|png|webp|gif|heic|mp4|mov|webm|m4v|3gp|avi)$/i.test(message.content.trim()) && (
                   <p
                     className={`text-[14px] px-3 py-2 leading-relaxed select-text ${
                       isMonthsaryTheme ? 'text-[#FFF1F3]' : 'text-white'

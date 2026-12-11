@@ -572,10 +572,12 @@ export const ChatPage: React.FC = () => {
     url: string,
     type: 'image' | 'video' | 'view_once',
     caption?: string,
-    viewLimit?: number
+    viewLimit?: number,
+    duration?: number
   ) => {
-    // Clean caption: if caption looks like a raw filename (e.g. 1265365.jpg, img_123.png), discard it
-    const isFilename = caption && /\.(jpe?g|png|webp|gif|heic|mp4|mov)$/i.test(caption.trim());
+    // Clean caption: if caption looks like a raw filename (e.g. 1265365.jpg, img_123.mp4), discard it
+    const isFilename =
+      caption && /\.(jpe?g|png|webp|gif|heic|mp4|mov|webm|m4v|3gp|avi)$/i.test(caption.trim());
     const cleanContent = isFilename ? '' : caption || '';
     const isViewOnce = type === 'view_once' || (typeof viewLimit === 'number' && viewLimit > 0);
 
@@ -586,6 +588,7 @@ export const ChatPage: React.FC = () => {
       isViewOnce,
       viewLimit,
       viewCount: 0,
+      duration,
       replyTo: getReplyPayload(replyingTo),
     });
     setReplyingTo(null);
@@ -597,6 +600,8 @@ export const ChatPage: React.FC = () => {
         ? 'Sent Allow Replay photo'
         : type === 'view_once'
         ? 'Sent View Once photo'
+        : type === 'video'
+        ? 'Video sent'
         : 'Photo sent';
     setToastMessage(toastMsg);
   };
@@ -651,10 +656,12 @@ export const ChatPage: React.FC = () => {
     }
   };
 
-  const handleOpenMedia = (url: string) => {
+  const handleOpenMedia = (url: string, type: 'image' | 'video' = 'image', caption?: string) => {
     const mediaItem: MediaItem = {
       id: `preview-${Date.now()}`,
       url,
+      type,
+      caption,
       date: 'Today',
       sender: 'partner',
     };
