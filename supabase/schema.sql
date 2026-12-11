@@ -1216,7 +1216,47 @@ BEGIN
 EXCEPTION WHEN OTHERS THEN NULL;
 END $$;
 
--- Storage buckets configuration:
--- 1. 'chat-media' (Private)
--- 2. 'voice-messages' (Private)
--- 3. 'avatars' (Public)
+-- Storage buckets configuration (50 MB per-file capacity for lossless video & media):
+INSERT INTO storage.buckets (id, name, public, file_size_limit)
+VALUES
+  ('chat-media', 'chat-media', true, 52428800),
+  ('voice-messages', 'voice-messages', true, 52428800)
+ON CONFLICT (id) DO UPDATE SET
+  public = true,
+  file_size_limit = GREATEST(COALESCE(storage.buckets.file_size_limit, 0), 52428800);
+
+DO $$
+BEGIN
+  DROP POLICY IF EXISTS "miu_media_read" ON storage.objects;
+  CREATE POLICY "miu_media_read"
+    ON storage.objects FOR SELECT
+    USING (bucket_id IN ('chat-media', 'voice-messages'));
+
+  DROP POLICY IF EXISTS "miu_media_insert" ON storage.objects;
+  CREATE POLICY "miu_media_insert"
+    ON storage.objects FOR INSERT
+    TO authenticated
+    WITH CHECK (
+      bucket_id IN ('chat-media', 'voice-messages')
+      AND (storage.foldername(name))[1] = auth.uid()::text
+    );
+
+  DROP POLICY IF EXISTS "miu_media_update" ON storage.objects;
+  CREATE POLICY "miu_media_update"
+    ON storage.objects FOR UPDATE
+    TO authenticated
+    USING (
+      bucket_id IN ('chat-media', 'voice-messages')
+      AND (storage.foldername(name))[1] = auth.uid()::text
+    );
+
+  DROP POLICY IF EXISTS "miu_media_delete" ON storage.objects;
+  CREATE POLICY "miu_media_delete"
+    ON storage.objects FOR DELETE
+    TO authenticated
+    USING (
+      bucket_id IN ('chat-media', 'voice-messages')
+      AND (storage.foldername(name))[1] = auth.uid()::text
+    );
+EXCEPTION WHEN OTHERS THEN NULL;
+END $$;

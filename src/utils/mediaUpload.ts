@@ -1,3 +1,12 @@
+export const MAX_MEDIA_FILE_SIZE_MB = 50;
+export const MAX_MEDIA_FILE_SIZE_BYTES = MAX_MEDIA_FILE_SIZE_MB * 1024 * 1024;
+const MAX_INLINE_DATA_URL_BYTES = 4.5 * 1024 * 1024;
+
+export interface MediaUploadResult {
+  url: string | null;
+  error?: string;
+}
+
 const RAW_MEDIA_FILENAME_REGEX = /\.(jpe?g|png|webp|gif|heic|mp4|mov|webm|m4v|3gp|avi|mkv|ogv)$/i;
 const VIDEO_EXT_REGEX = /\.(mp4|mov|webm|m4v|3gp|avi|mkv|ogv)(\?|$)/i;
 
@@ -115,29 +124,53 @@ export const extractVideoDuration = (file: File): Promise<number | undefined> =>
   });
 };
 
+/** Validates that a picked file fits within the 50 MB sending capacity. */
+export const validateMediaFileSize = (file: File): string | null => {
+  if (file.size > MAX_MEDIA_FILE_SIZE_BYTES) {
+    const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
+    return `"${file.name || 'File'}" is ${sizeMb} MB. Maximum file capacity is ${MAX_MEDIA_FILE_SIZE_MB} MB.`;
+  }
+  return null;
+};
+
 /**
- * Uploads raw original video bytes directly without client-side compression or bitrate loss.
+ * Uploads raw original video bytes directly (up to 50 MB) without client-side compression or bitrate loss.
  * Falls back to lossless inline Data URL only for <= 4.5 MB clips when cloud storage is unavailable.
  */
 export const uploadOriginalVideo = async (
   file: File,
-  uploadMediaFile: (file: File | Blob, bucket?: 'chat-media' | 'voice-messages') => Promise<string | null>
+  uploadMedia: (
+    file: File | Blob,
+    bucket?: 'chat-media' | 'voice-messages'
+  ) => Promise<string | null | MediaUploadResult>
 ): Promise<{ url: string | null; duration?: number; error?: string }> => {
+  const sizeError = validateMediaFileSize(file);
+  if (sizeError) {
+    return { url: null, error: sizeError };
+  }
+
   const duration = await extractVideoDuration(file);
   let finalUrl: string | null = null;
+  let storageError: string | undefined;
 
   try {
-    finalUrl = await uploadMediaFile(file, 'chat-media');
-  } catch {
+    const res = await uploadMedia(file, 'chat-media');
+    if (typeof res === 'string') {
+      finalUrl = res;
+    } else if (res && typeof res === 'object') {
+      finalUrl = res.url;
+      storageError = res.error;
+    }
+  } catch (err) {
     finalUrl = null;
+    storageError = err instanceof Error ? err.message : undefined;
   }
 
   if (finalUrl) {
     return { url: finalUrl, duration };
   }
 
-  const maxInlineBytes = 4.5 * 1024 * 1024;
-  if (file.size <= maxInlineBytes) {
+  if (file.size <= MAX_INLINE_DATA_URL_BYTES) {
     const dataUrl = await new Promise<string | null>((resolve) => {
       const reader = new FileReader();
       reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : null);
@@ -147,9 +180,12 @@ export const uploadOriginalVideo = async (
     return { url: dataUrl, duration };
   }
 
+  const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
   return {
     url: null,
     duration,
-    error: 'Video exceeds 4.5 MB inline limit and cloud storage upload failed. Configure the chat-media bucket to send large original-quality videos.',
+    error: storageError
+      ? `Could not upload ${sizeMb} MB video (${storageError}). Run supabase/migrate_chat_media_50mb.sql to configure 50 MB storage.`
+      : `Could not upload ${sizeMb} MB video because cloud storage is unavailable.`,
   };
 };

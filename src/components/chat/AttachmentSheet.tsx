@@ -3,7 +3,7 @@ import { Image, Camera, Eye } from 'lucide-react';
 import { BottomSheet } from '../common/BottomSheet';
 import { compressImage } from '../../utils/imageCompressor';
 import { useChat } from '../../context/ChatContext';
-import { isVideoFile, uploadOriginalVideo } from '../../utils/mediaUpload';
+import { isVideoFile, uploadOriginalVideo, validateMediaFileSize } from '../../utils/mediaUpload';
 
 interface AttachmentSheetProps {
   isOpen: boolean;
@@ -22,7 +22,7 @@ export const AttachmentSheet: React.FC<AttachmentSheetProps> = ({
   onClose,
   onSendMedia,
 }) => {
-  const { uploadMediaFile } = useChat();
+  const { uploadMediaWithResult } = useChat();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
 
@@ -54,8 +54,11 @@ export const AttachmentSheet: React.FC<AttachmentSheetProps> = ({
     onClose();
 
     for (const file of filesToUpload) {
+      if (validateMediaFileSize(file)) {
+        continue;
+      }
       if (isVideoFile(file)) {
-        const result = await uploadOriginalVideo(file, uploadMediaFile);
+        const result = await uploadOriginalVideo(file, uploadMediaWithResult);
         if (result.url) {
           onSendMedia(result.url, isViewOnce ? 'view_once' : 'video', undefined, undefined, result.duration);
         }

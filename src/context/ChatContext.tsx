@@ -4,7 +4,12 @@ import { initialPartnerProfile, initialUserProfile } from '../data/mockData';
 import { useAuth } from './AuthContext';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { RealtimeChannel } from '@supabase/supabase-js';
-import { resolveStorageUploadMeta } from '../utils/mediaUpload';
+import {
+  MAX_MEDIA_FILE_SIZE_BYTES,
+  MAX_MEDIA_FILE_SIZE_MB,
+  MediaUploadResult,
+  resolveStorageUploadMeta,
+} from '../utils/mediaUpload';
 
 const PAGE_SIZE = 30;
 const MONTHSARY_EVENT_KEY = '3_month_monthsary';
@@ -47,6 +52,7 @@ interface ChatContextType {
   setActiveViewOnceMedia: (media: { messageId: string; url: string; viewLimit?: number; viewCount?: number } | null) => void;
   broadcastTyping: (isTyping: boolean) => void;
   uploadMediaFile: (file: File | Blob, bucket?: 'chat-media' | 'voice-messages') => Promise<string | null>;
+  uploadMediaWithResult: (file: File | Blob, bucket?: 'chat-media' | 'voice-messages') => Promise<MediaUploadResult>;
   markChatAsSeen: () => Promise<void>;
   activeChatTheme: ChatThemeKey;
   activeSurprise: ConversationSurprise | null;
@@ -854,12 +860,18 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
   };
 
-  // Upload media to Supabase Storage (raw uncompressed bytes with explicit MIME metadata)
-  const uploadMediaFile = async (
+  // Upload media to Supabase Storage (up to 50 MB raw uncompressed bytes with explicit MIME metadata)
+  const uploadMediaWithResult = async (
     file: File | Blob,
     bucket: 'chat-media' | 'voice-messages' = 'chat-media'
-  ): Promise<string | null> => {
-    if (!isSupabaseConfigured || !authUser) return null;
+  ): Promise<MediaUploadResult> => {
+    if (!isSupabaseConfigured || !authUser) {
+      return { url: null, error: 'Not signed in or Supabase is not configured' };
+    }
+
+    if (file.size > MAX_MEDIA_FILE_SIZE_BYTES) {
+      return { url: null, error: `File exceeds the ${MAX_MEDIA_FILE_SIZE_MB} MB limit` };
+    }
 
     try {
       const { ext, contentType } = resolveStorageUploadMeta(file);
@@ -874,15 +886,23 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
         });
       if (uploadError) {
         console.error('Storage upload error:', uploadError);
-        return null;
+        return { url: null, error: uploadError.message };
       }
 
       const { data } = supabase.storage.from(bucket).getPublicUrl(path);
-      return data.publicUrl;
+      return { url: data.publicUrl };
     } catch (err) {
       console.error('File upload error:', err);
-      return null;
+      return { url: null, error: err instanceof Error ? err.message : 'Upload failed' };
     }
+  };
+
+  const uploadMediaFile = async (
+    file: File | Blob,
+    bucket: 'chat-media' | 'voice-messages' = 'chat-media'
+  ): Promise<string | null> => {
+    const result = await uploadMediaWithResult(file, bucket);
+    return result.url;
   };
 
   // SEND MESSAGE
@@ -1413,6 +1433,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setActiveViewOnceMedia,
         broadcastTyping,
         uploadMediaFile,
+        uploadMediaWithResult,
         markChatAsSeen,
         activeChatTheme,
         activeSurprise,

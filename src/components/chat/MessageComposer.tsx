@@ -5,7 +5,7 @@ import { CameraCaptureModal } from './CameraCaptureModal';
 import { Message } from '../../types';
 import { useChat } from '../../context/ChatContext';
 import { compressImage } from '../../utils/imageCompressor';
-import { isVideoFile, uploadOriginalVideo } from '../../utils/mediaUpload';
+import { isVideoFile, uploadOriginalVideo, validateMediaFileSize } from '../../utils/mediaUpload';
 
 interface MessageComposerProps {
   onSendMessage: (text: string) => void;
@@ -30,7 +30,7 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
   onCancelReply,
   isMonthsaryTheme = false,
 }) => {
-  const { broadcastTyping, uploadMediaFile, partner } = useChat();
+  const { broadcastTyping, uploadMediaFile, uploadMediaWithResult, partner } = useChat();
 
   const [text, setText] = useState('');
   const [isAttachmentOpen, setIsAttachmentOpen] = useState(false);
@@ -319,9 +319,15 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
 
     try {
       for (const file of filesToUpload) {
+        const sizeError = validateMediaFileSize(file);
+        if (sizeError) {
+          setMediaError(sizeError);
+          continue;
+        }
+
         if (isVideoFile(file)) {
           // Upload raw original video file without client-side compression/transcoding
-          const result = await uploadOriginalVideo(file, uploadMediaFile);
+          const result = await uploadOriginalVideo(file, uploadMediaWithResult);
           if (result.error) {
             setMediaError(result.error);
           } else if (result.url) {
@@ -357,6 +363,13 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
     e.target.value = '';
+    setMediaError(null);
+
+    const sizeError = validateMediaFileSize(file);
+    if (sizeError) {
+      setMediaError(sizeError);
+      return;
+    }
 
     try {
       const { blob, dataUrl } = await compressImage(file, 1400, 0.85);
@@ -649,7 +662,11 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
                     className={`p-1.5 rounded-full hover:opacity-85 active:scale-95 transition-all cursor-pointer disabled:opacity-50 ${
                       isMonthsaryTheme ? 'text-[#D696A6] hover:text-[#FFF1F3]' : 'text-neutral-300 hover:text-white'
                     }`}
-                    title={isUploadingMedia ? 'Uploading media...' : 'Send photos or videos (up to 3)'}
+                    title={
+                      isUploadingMedia
+                        ? 'Uploading media...'
+                        : 'Send photos or videos (up to 3, max 50 MB each)'
+                    }
                   >
                     {isUploadingMedia ? (
                       <Loader2
