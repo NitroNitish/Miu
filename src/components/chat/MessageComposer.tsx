@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Camera, Mic, Image, Video, Send, X, Trash2, Reply, AlertCircle, Loader2, Heart } from 'lucide-react';
+import { Camera, Mic, Image, Send, X, Trash2, Reply, AlertCircle, Loader2, Heart } from 'lucide-react';
 import { AttachmentSheet } from './AttachmentSheet';
 import { CameraCaptureModal } from './CameraCaptureModal';
 import { Message } from '../../types';
@@ -49,7 +49,6 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const galleryInputRef = useRef<HTMLInputElement>(null);
-  const videoInputRef = useRef<HTMLInputElement>(null);
   const typingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Audio recording refs
@@ -421,14 +420,6 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
         multiple
         className="hidden"
       />
-      <input
-        type="file"
-        ref={videoInputRef}
-        onChange={handleMediaUpload}
-        accept="video/*"
-        multiple
-        className="hidden"
-      />
 
       {/* Mic or Media Error Notice */}
       {(micError || mediaError) && (
@@ -649,16 +640,16 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
                     isMonthsaryTheme ? 'text-[#E8A6B6]' : 'text-neutral-300'
                   }`}
                 >
-                  {/* Secondary Gallery & Video Actions inside Pill */}
+                  {/* Gallery Media Action inside Pill (supports both Photos & Videos) */}
                   <button
                     type="button"
                     onClick={() => !isUploadingMedia && galleryInputRef.current?.click()}
                     disabled={isUploadingMedia}
-                    aria-label="Gallery media"
+                    aria-label="Send photo or video"
                     className={`p-1.5 rounded-full hover:opacity-85 active:scale-95 transition-all cursor-pointer disabled:opacity-50 ${
                       isMonthsaryTheme ? 'text-[#D696A6] hover:text-[#FFF1F3]' : 'text-neutral-300 hover:text-white'
                     }`}
-                    title={isUploadingMedia ? 'Uploading media...' : 'Send photo or video (up to 3)'}
+                    title={isUploadingMedia ? 'Uploading media...' : 'Send photos or videos (up to 3)'}
                   >
                     {isUploadingMedia ? (
                       <Loader2
@@ -669,18 +660,6 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
                     ) : (
                       <Image className="w-[19px] h-[19px] sm:w-[20px] sm:h-[20px] stroke-[1.8]" />
                     )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => !isUploadingMedia && videoInputRef.current?.click()}
-                    disabled={isUploadingMedia}
-                    aria-label="Send video"
-                    className={`p-1.5 rounded-full hover:opacity-85 active:scale-95 transition-all cursor-pointer disabled:opacity-50 ${
-                      isMonthsaryTheme ? 'text-[#D696A6] hover:text-[#FFF1F3]' : 'text-neutral-300 hover:text-white'
-                    }`}
-                    title={isUploadingMedia ? 'Uploading video...' : 'Send video'}
-                  >
-                    <Video className="w-[19px] h-[19px] sm:w-[20px] sm:h-[20px] stroke-[1.8]" />
                   </button>
                 </div>
               )}
