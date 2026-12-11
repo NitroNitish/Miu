@@ -18,6 +18,7 @@ import { useAuth } from '../context/AuthContext';
 import { Message, MediaItem } from '../types';
 import { ArrowDown, Check, CheckCheck, Sparkles, Shield, Heart } from 'lucide-react';
 import { askGemini, ChatHistoryItem } from '../lib/gemini';
+import { isRawMediaFilename } from '../utils/mediaUpload';
 import {
   getPrivacySettings,
   savePrivacySettings,
@@ -576,9 +577,7 @@ export const ChatPage: React.FC = () => {
     duration?: number
   ) => {
     // Clean caption: if caption looks like a raw filename (e.g. 1265365.jpg, img_123.mp4), discard it
-    const isFilename =
-      caption && /\.(jpe?g|png|webp|gif|heic|mp4|mov|webm|m4v|3gp|avi)$/i.test(caption.trim());
-    const cleanContent = isFilename ? '' : caption || '';
+    const cleanContent = isRawMediaFilename(caption) ? '' : caption || '';
     const isViewOnce = type === 'view_once' || (typeof viewLimit === 'number' && viewLimit > 0);
 
     sendMessage({

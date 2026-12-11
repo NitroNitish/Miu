@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { X, Download, Calendar, User, Share2 } from 'lucide-react';
 import { MediaItem } from '../../types';
 import { useChat } from '../../context/ChatContext';
+import { getDownloadExtension, isRawMediaFilename, isVideoUrl } from '../../utils/mediaUpload';
 
 interface MediaViewerProps {
   item: MediaItem | null;
@@ -28,15 +29,13 @@ export const MediaViewer: React.FC<MediaViewerProps> = ({ item, onClose, onShowT
 
   if (!item) return null;
 
-  const isVideo =
-    item.type === 'video' ||
-    item.url.startsWith('data:video') ||
-    /\.(mp4|mov|webm|m4v|3gp|avi)(\?|$)/i.test(item.url);
+  const isVideo = isVideoUrl(item.url, item.type);
 
   const handleDownload = () => {
+    const ext = getDownloadExtension(item.url, isVideo);
     const link = document.createElement('a');
     link.href = item.url;
-    link.download = `miu-media-${item.id}.${isVideo ? 'mp4' : 'jpg'}`;
+    link.download = `miu-media-${item.id}.${ext}`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -90,18 +89,18 @@ export const MediaViewer: React.FC<MediaViewerProps> = ({ item, onClose, onShowT
             controls
             autoPlay
             playsInline
-            className="max-h-[70vh] max-w-full rounded-2xl shadow-2xl bg-black"
+            preload="auto"
+            className="max-h-[75vh] max-w-full object-contain rounded-2xl shadow-2xl bg-black"
           />
         ) : (
           <img
             src={item.url}
             alt={item.caption || 'Media view'}
-            className="max-h-[70vh] max-w-full object-contain rounded-2xl shadow-2xl"
+            className="max-h-[75vh] max-w-full object-contain rounded-2xl shadow-2xl"
           />
         )}
 
-        {item.caption &&
-          !/\.(jpe?g|png|webp|gif|heic|mp4|mov|webm|m4v|3gp|avi)$/i.test(item.caption.trim()) && (
+        {item.caption && !isRawMediaFilename(item.caption) && (
             <p className="mt-4 text-xs sm:text-sm text-neutral-300 text-center max-w-md px-4 font-light">
               {item.caption}
             </p>

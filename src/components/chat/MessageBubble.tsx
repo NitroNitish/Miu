@@ -6,6 +6,7 @@ import { Message } from '../../types';
 import { VoiceMessage } from './VoiceMessage';
 import { EmojiLibraryModal } from './EmojiLibraryModal';
 import { useChat } from '../../context/ChatContext';
+import { isRawMediaFilename } from '../../utils/mediaUpload';
 
 interface MessageBubbleProps {
   message: Message;
@@ -557,7 +558,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                 !message.content.startsWith('data:image') &&
                 message.content !== 'Shared image' &&
                 message.content !== 'Shared media' &&
-                !/\.(jpe?g|png|webp|gif|heic|mp4|mov|webm|m4v|3gp|avi)$/i.test(message.content.trim()) && (
+                !isRawMediaFilename(message.content) && (
                   <p
                     className={`text-[14px] px-3 py-2 leading-relaxed select-text ${
                       isMonthsaryTheme ? 'text-[#FFF1F3]' : 'text-white'
@@ -577,7 +578,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
             >
               <div className="relative rounded-[20px] overflow-hidden bg-black">
                 <video
-                  src={`${mediaSrc}#t=0.1`}
+                  src={mediaSrc.startsWith('data:') ? mediaSrc : `${mediaSrc}#t=0.1`}
                   muted
                   playsInline
                   preload="metadata"
@@ -606,7 +607,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                 !message.content.startsWith('data:video') &&
                 message.content !== 'Shared video' &&
                 message.content !== 'Shared media' &&
-                !/\.(jpe?g|png|webp|gif|heic|mp4|mov|webm|m4v|3gp|avi)$/i.test(message.content.trim()) && (
+                !isRawMediaFilename(message.content) && (
                   <p
                     className={`text-[14px] px-3 py-2 leading-relaxed select-text ${
                       isMonthsaryTheme ? 'text-[#FFF1F3]' : 'text-white'

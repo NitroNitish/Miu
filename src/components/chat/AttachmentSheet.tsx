@@ -2,11 +2,19 @@ import React, { useRef } from 'react';
 import { Image, Camera, Eye } from 'lucide-react';
 import { BottomSheet } from '../common/BottomSheet';
 import { compressImage } from '../../utils/imageCompressor';
+import { useChat } from '../../context/ChatContext';
+import { isVideoFile, uploadOriginalVideo } from '../../utils/mediaUpload';
 
 interface AttachmentSheetProps {
   isOpen: boolean;
   onClose: () => void;
-  onSendMedia: (url: string, type: 'image' | 'video' | 'view_once', caption?: string) => void;
+  onSendMedia: (
+    url: string,
+    type: 'image' | 'video' | 'view_once',
+    caption?: string,
+    viewLimit?: number,
+    duration?: number
+  ) => void;
 }
 
 export const AttachmentSheet: React.FC<AttachmentSheetProps> = ({
@@ -14,6 +22,7 @@ export const AttachmentSheet: React.FC<AttachmentSheetProps> = ({
   onClose,
   onSendMedia,
 }) => {
+  const { uploadMediaFile } = useChat();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
 
@@ -45,19 +54,11 @@ export const AttachmentSheet: React.FC<AttachmentSheetProps> = ({
     onClose();
 
     for (const file of filesToUpload) {
-      const isVideo = file.type.startsWith('video');
-      if (isVideo) {
-        const reader = new FileReader();
-        await new Promise<void>((resolve) => {
-          reader.onload = () => {
-            if (typeof reader.result === 'string') {
-              onSendMedia(reader.result, isViewOnce ? 'view_once' : 'video');
-            }
-            resolve();
-          };
-          reader.onerror = () => resolve();
-          reader.readAsDataURL(file);
-        });
+      if (isVideoFile(file)) {
+        const result = await uploadOriginalVideo(file, uploadMediaFile);
+        if (result.url) {
+          onSendMedia(result.url, isViewOnce ? 'view_once' : 'video', undefined, undefined, result.duration);
+        }
       } else {
         const { dataUrl } = await compressImage(file, 1400, 0.82);
         onSendMedia(dataUrl, isViewOnce ? 'view_once' : 'image');

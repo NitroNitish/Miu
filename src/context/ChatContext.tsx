@@ -4,6 +4,7 @@ import { initialPartnerProfile, initialUserProfile } from '../data/mockData';
 import { useAuth } from './AuthContext';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { RealtimeChannel } from '@supabase/supabase-js';
+import { resolveStorageUploadMeta } from '../utils/mediaUpload';
 
 const PAGE_SIZE = 30;
 const MONTHSARY_EVENT_KEY = '3_month_monthsary';
@@ -853,7 +854,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
   };
 
-  // Upload media to Supabase Storage
+  // Upload media to Supabase Storage (raw uncompressed bytes with explicit MIME metadata)
   const uploadMediaFile = async (
     file: File | Blob,
     bucket: 'chat-media' | 'voice-messages' = 'chat-media'
@@ -861,10 +862,16 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!isSupabaseConfigured || !authUser) return null;
 
     try {
-      const ext = file.type.split('/')[1]?.split(';')[0] || 'jpg';
+      const { ext, contentType } = resolveStorageUploadMeta(file);
       const path = `${authUser.id}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
 
-      const { error: uploadError } = await supabase.storage.from(bucket).upload(path, file);
+      const { error: uploadError } = await supabase.storage
+        .from(bucket)
+        .upload(path, file, {
+          ...(contentType ? { contentType } : {}),
+          cacheControl: '31536000',
+          upsert: false,
+        });
       if (uploadError) {
         console.error('Storage upload error:', uploadError);
         return null;

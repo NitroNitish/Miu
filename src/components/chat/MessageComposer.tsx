@@ -5,6 +5,7 @@ import { CameraCaptureModal } from './CameraCaptureModal';
 import { Message } from '../../types';
 import { useChat } from '../../context/ChatContext';
 import { compressImage } from '../../utils/imageCompressor';
+import { isVideoFile, uploadOriginalVideo } from '../../utils/mediaUpload';
 
 interface MessageComposerProps {
   onSendMessage: (text: string) => void;
@@ -305,31 +306,6 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
     return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
   };
 
-  const extractVideoDuration = (file: File): Promise<number | undefined> => {
-    return new Promise((resolve) => {
-      const objectUrl = URL.createObjectURL(file);
-      const video = document.createElement('video');
-      video.preload = 'metadata';
-
-      const cleanup = (result?: number) => {
-        clearTimeout(timeoutId);
-        video.onloadedmetadata = null;
-        video.onerror = null;
-        URL.revokeObjectURL(objectUrl);
-        resolve(result);
-      };
-
-      const timeoutId = setTimeout(() => cleanup(undefined), 3000);
-
-      video.onloadedmetadata = () => {
-        const dur = Number.isFinite(video.duration) && video.duration > 0 ? Math.round(video.duration) : undefined;
-        cleanup(dur);
-      };
-      video.onerror = () => cleanup(undefined);
-      video.src = objectUrl;
-    });
-  };
-
   const handleMediaUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const rawFiles = Array.from(e.target.files || []);
     if (rawFiles.length === 0) return;
@@ -344,35 +320,13 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
 
     try {
       for (const file of filesToUpload) {
-        const isVideo = file.type.startsWith('video') || /\.(mp4|mov|webm|m4v|3gp|avi)$/i.test(file.name);
-
-        if (isVideo) {
-          const videoDuration = await extractVideoDuration(file);
-          let finalVideoUrl: string | null = null;
-
-          try {
-            finalVideoUrl = await uploadMediaFile(file, 'chat-media');
-          } catch {
-            finalVideoUrl = null;
-          }
-
-          if (!finalVideoUrl) {
-            // Safe inline fallback only when file size won't overwhelm DB/Realtime payloads
-            const maxInlineBytes = 4.5 * 1024 * 1024;
-            if (file.size <= maxInlineBytes) {
-              finalVideoUrl = await new Promise<string | null>((resolve) => {
-                const reader = new FileReader();
-                reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : null);
-                reader.onerror = () => resolve(null);
-                reader.readAsDataURL(file);
-              });
-            } else {
-              setMediaError('Video is larger than 4.5 MB and cloud storage upload failed. Please choose a shorter clip.');
-            }
-          }
-
-          if (finalVideoUrl) {
-            onSendMedia(finalVideoUrl, 'video', undefined, undefined, videoDuration);
+        if (isVideoFile(file)) {
+          // Upload raw original video file without client-side compression/transcoding
+          const result = await uploadOriginalVideo(file, uploadMediaFile);
+          if (result.error) {
+            setMediaError(result.error);
+          } else if (result.url) {
+            onSendMedia(result.url, 'video', undefined, undefined, result.duration);
           }
         } else {
           // Compress photo using canvas to ~120-200KB for fast, pristine delivery
