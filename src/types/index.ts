@@ -66,6 +66,8 @@ export interface MediaItem {
   type?: string;
   caption?: string;
   date?: string;
+  createdAt?: string;
+  duration?: number;
   sender?: 'user' | 'partner';
 }
 

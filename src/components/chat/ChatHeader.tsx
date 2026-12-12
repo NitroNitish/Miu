@@ -1,5 +1,5 @@
-import React, { useState, useRef } from 'react';
-import { ArrowLeft, Menu, Trash2, Sun, Moon, Shield, LogOut, Heart } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { ArrowLeft, Menu, Trash2, Sun, Moon, Shield, LogOut, Heart, Images } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useChat } from '../../context/ChatContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -8,6 +8,7 @@ interface ChatHeaderProps {
   onSearchClick?: () => void;
   onExit?: () => void;
   onOpenPrivacySettings?: () => void;
+  onOpenSharedMedia?: () => void;
   sharePresence?: boolean;
   shareLastSeen?: boolean;
   isMonthsaryTheme?: boolean;
@@ -17,6 +18,7 @@ interface ChatHeaderProps {
 export const ChatHeader: React.FC<ChatHeaderProps> = ({
   onExit,
   onOpenPrivacySettings,
+  onOpenSharedMedia,
   sharePresence = true,
   shareLastSeen = true,
   isMonthsaryTheme = false,
@@ -27,20 +29,44 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   const { isDark, setThemeMode } = useTheme();
   const [showMenu, setShowMenu] = useState(false);
   const lastTapRef = useRef<number>(0);
+  const singleTapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Discreet double-tap gesture to instantly exit to AI Chatbot
+  useEffect(() => {
+    return () => {
+      if (singleTapTimerRef.current) {
+        clearTimeout(singleTapTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Single-tap header opens Shared Media Gallery; double-tap exits to AI Chatbot
   const handleHeaderTap = (e: React.MouseEvent) => {
     const target = e.target as HTMLElement;
     if (target.closest('button, a, input')) return;
 
     const now = Date.now();
-    if (now - lastTapRef.current < 300) {
-      // Double tap detected!
+    if (now - lastTapRef.current < 260) {
+      if (singleTapTimerRef.current) {
+        clearTimeout(singleTapTimerRef.current);
+        singleTapTimerRef.current = null;
+      }
+      lastTapRef.current = 0;
       if (onExit) {
         onExit();
       }
+      return;
     }
+
     lastTapRef.current = now;
+    if (onOpenSharedMedia) {
+      if (singleTapTimerRef.current) {
+        clearTimeout(singleTapTimerRef.current);
+      }
+      singleTapTimerRef.current = setTimeout(() => {
+        singleTapTimerRef.current = null;
+        onOpenSharedMedia();
+      }, 260);
+    }
   };
 
   const handleBack = () => {
@@ -97,65 +123,82 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           <ArrowLeft className="w-5.5 h-5.5 stroke-[2]" />
         </button>
 
-        {/* Circular profile picture (40px) */}
-        <div className="relative group shrink-0">
-          <div
-            className={`w-[40px] h-[40px] rounded-full overflow-hidden border-2 transition-colors ${
-              isMonthsaryTheme ? 'border-[#9E324B]' : 'border-neutral-800 border'
-            }`}
-          >
-            <img
-              src={partner.avatar}
-              alt={partner.name}
-              className="w-full h-full object-cover"
-            />
-          </div>
-          {isMonthsaryTheme && !(sharePresence && partner.status === 'online') && (
-            <span
-              className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#7D192E] border border-[#170308] flex items-center justify-center shadow-xs"
-              title="3 Months of Us"
-            >
-              <Heart className="w-2.5 h-2.5 text-[#F6D6DE] fill-[#F6D6DE]" />
-            </span>
-          )}
-          {sharePresence && partner.status === 'online' && (
-            <span
-              className={`absolute bottom-0 right-0 w-3 h-3 bg-[#35B779] rounded-full ring-2 ${
-                isMonthsaryTheme ? 'ring-[#170308]' : 'ring-black'
-              }`}
-              title="Online"
-            />
-          )}
-        </div>
-
-        {/* Contact username & privacy-controlled status */}
-        <div className="min-w-0 flex flex-col justify-center">
-          <div className="flex items-center gap-1.5 min-w-0">
-            <h2
-              className={`text-[15.5px] font-semibold truncate leading-tight tracking-tight ${
-                isMonthsaryTheme ? 'text-[#FFF1F3]' : 'text-white'
+        {/* Circular profile picture & contact info -> tap to open Shared Media Gallery */}
+        <button
+          type="button"
+          onClick={() => onOpenSharedMedia?.()}
+          aria-label="Open Shared Media Gallery"
+          title="Tap to view Shared Media"
+          className="flex items-center gap-3 min-w-0 text-left cursor-pointer hover:opacity-85 active:scale-[0.99] transition-all focus:outline-none"
+        >
+          <div className="relative group shrink-0">
+            <div
+              className={`w-[40px] h-[40px] rounded-full overflow-hidden border-2 transition-colors ${
+                isMonthsaryTheme ? 'border-[#9E324B]' : 'border-neutral-800 border'
               }`}
             >
-              {partner.name}
-            </h2>
-            {isMonthsaryTheme && (
+              <img
+                src={partner.avatar}
+                alt={partner.name}
+                className="w-full h-full object-cover"
+              />
+            </div>
+            {isMonthsaryTheme && !(sharePresence && partner.status === 'online') && (
               <span
-                title={`Monthsary theme active (${getExpiryHint()})`}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#3A0C18] border border-[#6E1F32] text-[#F7C6D2] text-[10px] font-semibold tracking-tight shrink-0"
+                className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#7D192E] border border-[#170308] flex items-center justify-center shadow-xs"
+                title="3 Months of Us"
               >
-                <Heart className="w-2.5 h-2.5 fill-[#E57391] text-[#E57391]" />
-                <span>3 Months</span>
+                <Heart className="w-2.5 h-2.5 text-[#F6D6DE] fill-[#F6D6DE]" />
               </span>
             )}
+            {sharePresence && partner.status === 'online' && (
+              <span
+                className={`absolute bottom-0 right-0 w-3 h-3 bg-[#35B779] rounded-full ring-2 ${
+                  isMonthsaryTheme ? 'ring-[#170308]' : 'ring-black'
+                }`}
+                title="Online"
+              />
+            )}
           </div>
-          <p
-            className={`text-[12px] leading-tight truncate mt-0.5 font-normal ${
-              isMonthsaryTheme ? 'text-[#C98C9B]' : 'text-[#737373]'
-            }`}
-          >
-            {getStatusText()}
-          </p>
-        </div>
+
+          {/* Contact username & privacy-controlled status */}
+          <div className="min-w-0 flex flex-col justify-center">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <h2
+                className={`text-[15.5px] font-semibold truncate leading-tight tracking-tight ${
+                  isMonthsaryTheme ? 'text-[#FFF1F3]' : 'text-white'
+                }`}
+              >
+                {partner.name}
+              </h2>
+              {isMonthsaryTheme && (
+                <span
+                  title={`Monthsary theme active (${getExpiryHint()})`}
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#3A0C18] border border-[#6E1F32] text-[#F7C6D2] text-[10px] font-semibold tracking-tight shrink-0"
+                >
+                  <Heart className="w-2.5 h-2.5 fill-[#E57391] text-[#E57391]" />
+                  <span>3 Months</span>
+                </span>
+              )}
+            </div>
+            <div className="flex items-center gap-1.5 mt-0.5">
+              <p
+                className={`text-[12px] leading-tight truncate font-normal ${
+                  isMonthsaryTheme ? 'text-[#C98C9B]' : 'text-[#737373]'
+                }`}
+              >
+                {getStatusText()}
+              </p>
+              {onOpenSharedMedia && (
+                <Images
+                  className={`w-3 h-3 shrink-0 opacity-65 ${
+                    isMonthsaryTheme ? 'text-[#D696A6]' : 'text-[#737373]'
+                  }`}
+                />
+              )}
+            </div>
+          </div>
+        </button>
       </div>
 
       {/* Right: Privacy Shield & Menu */}

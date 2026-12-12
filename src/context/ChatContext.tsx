@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { Message, PartnerProfile, UserProfile, ChatThemeKey, ConversationSurprise } from '../types';
+import { Message, PartnerProfile, UserProfile, ChatThemeKey, ConversationSurprise, MediaItem } from '../types';
 import { initialPartnerProfile, initialUserProfile } from '../data/mockData';
 import { useAuth } from './AuthContext';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
@@ -53,6 +53,10 @@ interface ChatContextType {
   broadcastTyping: (isTyping: boolean) => void;
   uploadMediaFile: (file: File | Blob, bucket?: 'chat-media' | 'voice-messages') => Promise<string | null>;
   uploadMediaWithResult: (file: File | Blob, bucket?: 'chat-media' | 'voice-messages') => Promise<MediaUploadResult>;
+  fetchConversationMediaPage: (
+    cursor?: string,
+    limit?: number
+  ) => Promise<{ items: MediaItem[]; hasMore: boolean; nextCursor: string | null }>;
   markChatAsSeen: () => Promise<void>;
   activeChatTheme: ChatThemeKey;
   activeSurprise: ConversationSurprise | null;
@@ -113,6 +117,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const activeConversationIdRef = useRef<string | null>(null);
   const messagesRef = useRef<Message[]>(messages);
   messagesRef.current = messages;
+  const locallyDeletedIdsRef = useRef<Set<string>>(new Set());
 
   const activeSurpriseRef = useRef<ConversationSurprise | null>(activeSurprise);
   activeSurpriseRef.current = activeSurprise;
@@ -770,6 +775,135 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
     getServerNowMs,
   ]);
 
+  // Paginated Shared Media Gallery Fetcher (newest-first, respects deletions & view-once privacy)
+  const fetchConversationMediaPage = useCallback(
+    async (
+      cursor?: string,
+      limit = 24
+    ): Promise<{ items: MediaItem[]; hasMore: boolean; nextCursor: string | null }> => {
+      const formatMediaDate = (iso?: string) => {
+        if (!iso) return 'Today';
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return 'Today';
+        const now = new Date();
+        const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        const startOfTarget = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+        const diffDays = Math.round((startOfToday - startOfTarget) / (1000 * 60 * 60 * 24));
+        if (diffDays === 0) return 'Today';
+        if (diffDays === 1) return 'Yesterday';
+        return d.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+      };
+
+      const resolveMediaUrl = (rawPath: string) => {
+        if (
+          rawPath.startsWith('http://') ||
+          rawPath.startsWith('https://') ||
+          rawPath.startsWith('data:')
+        ) {
+          return rawPath;
+        }
+        const { data } = supabase.storage.from('chat-media').getPublicUrl(rawPath);
+        return data.publicUrl;
+      };
+
+      if (!isSupabaseConfigured || !connection?.conversation_id || !authUser) {
+        const localMedia = messagesRef.current
+          .filter(
+            (m) =>
+              !m.isDeletedForEveryone &&
+              !m.isViewOnce &&
+              !locallyDeletedIdsRef.current.has(m.id) &&
+              (m.type === 'image' || m.type === 'video') &&
+              Boolean(m.mediaUrl)
+          )
+          .slice()
+          .reverse();
+
+        const filtered = cursor
+          ? localMedia.filter((m) => (m.createdAt || '') < cursor)
+          : localMedia;
+        const page = filtered.slice(0, limit);
+        const items: MediaItem[] = page.map((m) => ({
+          id: m.id,
+          url: m.mediaUrl!,
+          type: m.type,
+          caption: m.content || undefined,
+          date: formatMediaDate(m.createdAt),
+          createdAt: m.createdAt,
+          duration: m.duration,
+          sender: m.sender,
+        }));
+        const nextCursor = page.length > 0 ? page[page.length - 1].createdAt || null : null;
+        return { items, hasMore: filtered.length > limit, nextCursor };
+      }
+
+      const conversationId = connection.conversation_id;
+
+      try {
+        let query = supabase
+          .from('messages')
+          .select(
+            'id, sender_id, message_type, content, media_path, duration, is_view_once, deleted_for_everyone, deleted_for_users, deleted_at, created_at'
+          )
+          .eq('conversation_id', conversationId)
+          .in('message_type', ['image', 'video'])
+          .eq('is_view_once', false)
+          .eq('deleted_for_everyone', false)
+          .is('deleted_at', null)
+          .not('media_path', 'is', null)
+          .order('created_at', { ascending: false })
+          .limit(limit);
+
+        if (cursor) {
+          query = query.lt('created_at', cursor);
+        }
+
+        const { data, error } = await query;
+        if (error || !data) {
+          console.error('Error fetching shared media:', error);
+          return { items: [], hasMore: false, nextCursor: null };
+        }
+
+        if (activeConversationIdRef.current !== conversationId) {
+          return { items: [], hasMore: false, nextCursor: null };
+        }
+
+        const visibleRows = data.filter((row) => {
+          if (row.deleted_for_everyone || row.deleted_at) return false;
+          if (locallyDeletedIdsRef.current.has(row.id)) return false;
+          if (Array.isArray(row.deleted_for_users) && row.deleted_for_users.includes(authUser.id)) {
+            return false;
+          }
+          return Boolean(row.media_path);
+        });
+
+        const items: MediaItem[] = visibleRows.map((row) => ({
+          id: row.id,
+          url: resolveMediaUrl(row.media_path as string),
+          type: row.message_type,
+          caption: row.content || undefined,
+          date: formatMediaDate(row.created_at),
+          createdAt: row.created_at,
+          duration: typeof row.duration === 'number' ? row.duration : undefined,
+          sender: row.sender_id === authUser.id ? 'user' : 'partner',
+        }));
+
+        const nextCursor =
+          data.length > 0 ? (data[data.length - 1].created_at as string | null) : null;
+
+        return {
+          items,
+          hasMore: data.length === limit,
+          nextCursor,
+        };
+      } catch (err) {
+        console.error('Unexpected error fetching shared media:', err);
+        return { items: [], hasMore: false, nextCursor: null };
+      }
+    },
+    [connection?.conversation_id, authUser]
+  );
+
   // Cursor-based Pagination: Fetch 30 older messages when scrolling to top
   const loadOlderMessages = useCallback(async (): Promise<boolean> => {
     if (!isSupabaseConfigured || !connection?.conversation_id || !authUser) return false;
@@ -1034,6 +1168,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // DELETE FOR ME (Synchronize immediately in UI)
   const deleteMessage = async (id: string) => {
+    locallyDeletedIdsRef.current.add(id);
     setMessages((prev) => prev.filter((msg) => msg.id !== id));
   };
 
@@ -1434,6 +1569,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
         broadcastTyping,
         uploadMediaFile,
         uploadMediaWithResult,
+        fetchConversationMediaPage,
         markChatAsSeen,
         activeChatTheme,
         activeSurprise,

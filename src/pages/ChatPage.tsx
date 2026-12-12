@@ -10,6 +10,7 @@ import { MagicPrivacySettingsModal } from '../components/chat/MagicPrivacySettin
 import { CallModal } from '../components/chat/CallModal';
 import { ViewOnceModal } from '../components/chat/ViewOnceModal';
 import { MediaViewer } from '../components/chat/MediaViewer';
+import { SharedMediaGalleryModal } from '../components/chat/SharedMediaGalleryModal';
 import { MonthsarySurpriseModal } from '../components/chat/MonthsarySurpriseModal';
 import { Toast } from '../components/common/Toast';
 import { Modal } from '../components/common/Modal';
@@ -93,6 +94,7 @@ export const ChatPage: React.FC = () => {
   const [editText, setEditText] = useState('');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [viewingMedia, setViewingMedia] = useState<MediaItem | null>(null);
+  const [isGalleryOpen, setIsGalleryOpen] = useState(false);
   const [showScrollBottom, setShowScrollBottom] = useState(false);
   const [highlightedMessageId, setHighlightedMessageId] = useState<string | null>(null);
   const [isAiResponding, setIsAiResponding] = useState(false);
@@ -155,7 +157,12 @@ export const ChatPage: React.FC = () => {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (isPrivacyModalOpen) {
+        if (document.querySelector('[data-media-viewer-open="true"]')) {
+          return;
+        }
+        if (isGalleryOpen) {
+          setIsGalleryOpen(false);
+        } else if (isPrivacyModalOpen) {
           setIsPrivacyModalOpen(false);
         } else if (isLockModalOpen) {
           setIsLockModalOpen(false);
@@ -166,7 +173,7 @@ export const ChatPage: React.FC = () => {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isMagicLayerOpen, isLockModalOpen, isPrivacyModalOpen, handleExitMagicLayer]);
+  }, [isMagicLayerOpen, isLockModalOpen, isPrivacyModalOpen, isGalleryOpen, handleExitMagicLayer]);
 
   // 3. BACKGROUND & APP SWITCHER PRIVACY:
   // Blur or hide private content immediately when the app goes into background or app switcher
@@ -763,10 +770,11 @@ export const ChatPage: React.FC = () => {
           onClose={() => setToastMessage(null)}
         />
 
-        {/* 1. LOCKED TOP HEADER LAYER (Includes discreet exit, privacy controls, double-tap gesture) */}
+        {/* 1. LOCKED TOP HEADER LAYER (Includes discreet exit, privacy controls, tap for Shared Media) */}
         <ChatHeader
           onExit={handleExitMagicLayer}
           onOpenPrivacySettings={() => setIsPrivacyModalOpen(true)}
+          onOpenSharedMedia={() => setIsGalleryOpen(true)}
           sharePresence={privacySettings.sharePresence}
           shareLastSeen={privacySettings.shareLastSeen}
           isMonthsaryTheme={isMonthsaryTheme}
@@ -1063,6 +1071,12 @@ export const ChatPage: React.FC = () => {
         {/* Modals */}
         <CallModal />
         <ViewOnceModal />
+        <SharedMediaGalleryModal
+          isOpen={isGalleryOpen}
+          onClose={() => setIsGalleryOpen(false)}
+          onShowToast={(msg) => setToastMessage(msg)}
+          isMonthsaryTheme={isMonthsaryTheme}
+        />
         <MediaViewer
           item={viewingMedia}
           onClose={() => setViewingMedia(null)}
