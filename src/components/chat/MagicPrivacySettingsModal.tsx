@@ -66,22 +66,22 @@ export const MagicPrivacySettingsModal: React.FC<MagicPrivacySettingsModalProps>
   };
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#202123]/80 backdrop-blur-md p-4 select-none animate-fade-in">
-      <div className="relative w-full max-w-[420px] bg-[#343541] border border-[#3E3F4B] rounded-3xl p-5 shadow-2xl text-[#ECECF1] max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/75 backdrop-blur-md p-4 select-none animate-fade-in">
+      <div className="relative w-full max-w-[420px] bg-[#16171A] border border-[#2B2D33] rounded-3xl p-5 shadow-2xl text-white max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-[#3E3F4B] mb-4">
+        <div className="flex items-center justify-between pb-3 border-b border-[#2A2B33] mb-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#10A37F]/15 text-[#36C9A7] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[#A99BCB]/15 text-[#B6A4DC] flex items-center justify-center">
               <Shield className="w-4.5 h-4.5" />
             </div>
             <div>
-              <h3 className="text-[15px] font-semibold text-[#ECECF1]">Magic Layer Privacy</h3>
-              <p className="text-[11px] text-[#8E8EA0]">Security & stealth controls</p>
+              <h3 className="text-[15px] font-semibold text-white">Magic Layer Privacy</h3>
+              <p className="text-[11px] text-neutral-400">Security & stealth controls</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-full text-[#8E8EA0] hover:text-[#ECECF1] transition-colors cursor-pointer"
+            className="p-1 rounded-full text-neutral-400 hover:text-white transition-colors cursor-pointer"
             aria-label="Close"
           >
             <X className="w-5 h-5" />
@@ -91,13 +91,13 @@ export const MagicPrivacySettingsModal: React.FC<MagicPrivacySettingsModalProps>
         {/* PIN Setup View */}
         {showPinSetup ? (
           <div className="space-y-4 py-2">
-            <h4 className="text-sm font-semibold text-[#ECECF1]">Set Security PIN</h4>
-            <p className="text-xs text-[#C5C5D2]">
+            <h4 className="text-sm font-semibold text-white">Set Security PIN</h4>
+            <p className="text-xs text-neutral-400">
               Set a 4–6 digit numeric code required to open Magic Layer.
             </p>
 
             <div>
-              <label className="text-xs text-[#C5C5D2] block mb-1">Enter 4–6 digit PIN</label>
+              <label className="text-xs text-neutral-300 block mb-1">Enter 4–6 digit PIN</label>
               <input
                 type="password"
                 inputMode="numeric"
@@ -107,13 +107,13 @@ export const MagicPrivacySettingsModal: React.FC<MagicPrivacySettingsModalProps>
                   setNewPin(e.target.value.replace(/\D/g, ''));
                   setPinError('');
                 }}
-                className="w-full bg-[#444654] border border-[#3E3F4B] rounded-xl px-3 py-2 text-[#ECECF1] focus:outline-none focus:border-[#36C9A7]"
+                className="w-full bg-[#202228] border border-[#32353E] rounded-xl px-3 py-2 text-white focus:outline-none focus:border-[#B6A4DC]"
                 placeholder="••••"
               />
             </div>
 
             <div>
-              <label className="text-xs text-[#C5C5D2] block mb-1">Confirm PIN</label>
+              <label className="text-xs text-neutral-300 block mb-1">Confirm PIN</label>
               <input
                 type="password"
                 inputMode="numeric"
@@ -123,12 +123,12 @@ export const MagicPrivacySettingsModal: React.FC<MagicPrivacySettingsModalProps>
                   setConfirmPin(e.target.value.replace(/\D/g, ''));
                   setPinError('');
                 }}
-                className="w-full bg-[#444654] border border-[#3E3F4B] rounded-xl px-3 py-2 text-[#ECECF1] focus:outline-none focus:border-[#36C9A7]"
+                className="w-full bg-[#202228] border border-[#32353E] rounded-xl px-3 py-2 text-white focus:outline-none focus:border-[#B6A4DC]"
                 placeholder="••••"
               />
             </div>
 
-            {pinError && <p className="text-xs text-[#D93A49] font-medium">{pinError}</p>}
+            {pinError && <p className="text-xs text-rose-400 font-medium">{pinError}</p>}
 
             <div className="flex justify-end gap-2 pt-2">
               <button
@@ -139,14 +139,14 @@ export const MagicPrivacySettingsModal: React.FC<MagicPrivacySettingsModalProps>
                   setConfirmPin('');
                   setPinError('');
                 }}
-                className="px-3.5 py-2 rounded-xl text-xs text-[#8E8EA0] hover:text-[#ECECF1] cursor-pointer"
+                className="px-3.5 py-2 rounded-xl text-xs text-neutral-400 hover:text-white cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleSavePin}
-                className="px-4 py-2 rounded-xl bg-[#10A37F] hover:bg-[#36C9A7] text-white text-xs font-semibold active:scale-95 transition-all cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#D91A8E] to-[#6366F1] text-white text-xs font-semibold hover:opacity-90 active:scale-95 transition-all cursor-pointer"
               >
                 Save PIN
               </button>
@@ -155,80 +155,80 @@ export const MagicPrivacySettingsModal: React.FC<MagicPrivacySettingsModalProps>
         ) : (
           <div className="space-y-4">
             {/* Toggles Group */}
-            <div className="space-y-3 bg-[#444654] p-3 rounded-2xl border border-[#3E3F4B]">
-              <span className="text-[11px] font-semibold text-[#8E8EA0] uppercase tracking-wider block mb-1">
+            <div className="space-y-3 bg-[#1C1E24] p-3 rounded-2xl border border-[#2B2D36]">
+              <span className="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider block mb-1">
                 Presence & Receipts
               </span>
 
               {/* Share Presence */}
               <label className="flex items-center justify-between cursor-pointer py-1">
                 <div>
-                  <p className="text-xs font-medium text-[#ECECF1]">Active Status (Presence)</p>
-                  <p className="text-[11px] text-[#C5C5D2]">Show when you are currently online</p>
+                  <p className="text-xs font-medium text-white">Active Status (Presence)</p>
+                  <p className="text-[11px] text-neutral-400">Show when you are currently online</p>
                 </div>
                 <input
                   type="checkbox"
                   checked={settings.sharePresence}
                   onChange={() => handleToggle('sharePresence')}
-                  className="w-4.5 h-4.5 accent-[#10A37F] cursor-pointer"
+                  className="w-4.5 h-4.5 accent-[#B6A4DC] cursor-pointer"
                 />
               </label>
 
               {/* Typing Indicators */}
               <label className="flex items-center justify-between cursor-pointer py-1">
                 <div>
-                  <p className="text-xs font-medium text-[#ECECF1]">Typing Indicators</p>
-                  <p className="text-[11px] text-[#C5C5D2]">Broadcast when you are typing a message</p>
+                  <p className="text-xs font-medium text-white">Typing Indicators</p>
+                  <p className="text-[11px] text-neutral-400">Broadcast when you are typing a message</p>
                 </div>
                 <input
                   type="checkbox"
                   checked={settings.shareTyping}
                   onChange={() => handleToggle('shareTyping')}
-                  className="w-4.5 h-4.5 accent-[#10A37F] cursor-pointer"
+                  className="w-4.5 h-4.5 accent-[#B6A4DC] cursor-pointer"
                 />
               </label>
 
               {/* Read Receipts */}
               <label className="flex items-center justify-between cursor-pointer py-1">
                 <div>
-                  <p className="text-xs font-medium text-[#ECECF1]">Read Receipts</p>
-                  <p className="text-[11px] text-[#C5C5D2]">Send 'Seen' double checkmark when viewed</p>
+                  <p className="text-xs font-medium text-white">Read Receipts</p>
+                  <p className="text-[11px] text-neutral-400">Send 'Seen' double checkmark when viewed</p>
                 </div>
                 <input
                   type="checkbox"
                   checked={settings.shareReadReceipts}
                   onChange={() => handleToggle('shareReadReceipts')}
-                  className="w-4.5 h-4.5 accent-[#10A37F] cursor-pointer"
+                  className="w-4.5 h-4.5 accent-[#B6A4DC] cursor-pointer"
                 />
               </label>
 
               {/* Last Seen */}
               <label className="flex items-center justify-between cursor-pointer py-1">
                 <div>
-                  <p className="text-xs font-medium text-[#ECECF1]">Share Last Seen</p>
-                  <p className="text-[11px] text-[#C5C5D2]">Display timestamp of last activity</p>
+                  <p className="text-xs font-medium text-white">Share Last Seen</p>
+                  <p className="text-[11px] text-neutral-400">Display timestamp of last activity</p>
                 </div>
                 <input
                   type="checkbox"
                   checked={settings.shareLastSeen}
                   onChange={() => handleToggle('shareLastSeen')}
-                  className="w-4.5 h-4.5 accent-[#10A37F] cursor-pointer"
+                  className="w-4.5 h-4.5 accent-[#B6A4DC] cursor-pointer"
                 />
               </label>
             </div>
 
             {/* Chat Lock Settings */}
-            <div className="space-y-3 bg-[#444654] p-3 rounded-2xl border border-[#3E3F4B]">
-              <span className="text-[11px] font-semibold text-[#8E8EA0] uppercase tracking-wider block mb-1">
+            <div className="space-y-3 bg-[#1C1E24] p-3 rounded-2xl border border-[#2B2D36]">
+              <span className="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider block mb-1">
                 Security Lock
               </span>
 
               <div className="flex items-center justify-between py-1">
                 <div>
-                  <p className="text-xs font-medium text-[#ECECF1]">
+                  <p className="text-xs font-medium text-white">
                     PIN Lock: {settings.lockEnabled ? 'Active' : 'Disabled'}
                   </p>
-                  <p className="text-[11px] text-[#C5C5D2]">
+                  <p className="text-[11px] text-neutral-400">
                     Require PIN code when triggering /qupa
                   </p>
                 </div>
@@ -237,14 +237,14 @@ export const MagicPrivacySettingsModal: React.FC<MagicPrivacySettingsModalProps>
                     <button
                       type="button"
                       onClick={() => setShowPinSetup(true)}
-                      className="px-2.5 py-1 rounded-lg bg-[#202123] text-[11px] text-[#ECECF1] hover:bg-[#343541] cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-[#2B2D36] text-[11px] text-neutral-200 hover:bg-[#343742] cursor-pointer"
                     >
                       Change
                     </button>
                     <button
                       type="button"
                       onClick={handleRemovePin}
-                      className="px-2.5 py-1 rounded-lg bg-[#D93A49]/15 text-[11px] text-[#D93A49] hover:bg-[#D93A49]/25 cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-red-950/40 text-[11px] text-red-400 hover:bg-red-900/50 cursor-pointer"
                     >
                       Remove
                     </button>
@@ -253,7 +253,7 @@ export const MagicPrivacySettingsModal: React.FC<MagicPrivacySettingsModalProps>
                   <button
                     type="button"
                     onClick={() => setShowPinSetup(true)}
-                    className="px-3 py-1 rounded-lg bg-[#10A37F] text-[11px] font-semibold text-white hover:bg-[#36C9A7] cursor-pointer"
+                    className="px-3 py-1 rounded-lg bg-[#B6A4DC] text-[11px] font-semibold text-[#111214] hover:opacity-90 cursor-pointer"
                   >
                     Set PIN
                   </button>
@@ -264,14 +264,14 @@ export const MagicPrivacySettingsModal: React.FC<MagicPrivacySettingsModalProps>
               {hasBiometrics && (
                 <label className="flex items-center justify-between cursor-pointer py-1">
                   <div>
-                    <p className="text-xs font-medium text-[#ECECF1]">Biometric Unlock</p>
-                    <p className="text-[11px] text-[#C5C5D2]">Use Fingerprint / Face ID</p>
+                    <p className="text-xs font-medium text-white">Biometric Unlock</p>
+                    <p className="text-[11px] text-neutral-400">Use Fingerprint / Face ID</p>
                   </div>
                   <input
                     type="checkbox"
                     checked={settings.biometricsEnabled}
                     onChange={() => handleToggle('biometricsEnabled')}
-                    className="w-4.5 h-4.5 accent-[#10A37F] cursor-pointer"
+                    className="w-4.5 h-4.5 accent-[#B6A4DC] cursor-pointer"
                   />
                 </label>
               )}
@@ -285,12 +285,12 @@ export const MagicPrivacySettingsModal: React.FC<MagicPrivacySettingsModalProps>
                   onClose();
                   onInstantExit();
                 }}
-                className="w-full py-2.5 rounded-xl bg-[#202123] hover:bg-[#444654] border border-[#3E3F4B] active:scale-95 text-xs font-semibold text-[#ECECF1] flex items-center justify-center gap-2 transition-all cursor-pointer"
+                className="w-full py-2.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 active:scale-95 text-xs font-semibold text-neutral-200 flex items-center justify-center gap-2 transition-all cursor-pointer"
               >
                 <span>Instant Return to AI Chatbot (Esc)</span>
               </button>
-              <p className="text-[10.5px] text-[#8E8EA0] text-center mt-2">
-                Tip: Pressing <kbd className="px-1 py-0.5 bg-[#202123] border border-[#3E3F4B] rounded">Esc</kbd> or double-tapping the chat header instantly returns to the AI chatbot.
+              <p className="text-[10.5px] text-neutral-400 text-center mt-2">
+                Tip: Pressing <kbd className="px-1 py-0.5 bg-neutral-800 rounded">Esc</kbd> or double-tapping the chat header instantly returns to the AI chatbot.
               </p>
             </div>
           </div>

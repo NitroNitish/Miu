@@ -61,12 +61,12 @@ export const Modal: React.FC<ModalProps> = ({
       <div
         onClick={(e) => e.stopPropagation()}
         onTouchStart={(e) => e.stopPropagation()}
-        className={`relative w-full ${maxWidth} bg-[#FFFFFF] dark:bg-[#444654] border border-[#EEEEEC] dark:border-[#3E3F4B] rounded-2xl shadow-xl z-10 overflow-hidden transform transition-all duration-200 animate-slide-up`}
+        className={`relative w-full ${maxWidth} bg-[#FFFFFF] dark:bg-[#191A1D] border border-[#EEEEEC] dark:border-[#303136] rounded-2xl shadow-xl z-10 overflow-hidden transform transition-all duration-200 animate-slide-up`}
       >
         {(title || showCloseButton) && (
-          <div className="flex items-center justify-between px-5 py-4 border-b border-[#EEEEEC] dark:border-[#3E3F4B]">
+          <div className="flex items-center justify-between px-5 py-4 border-b border-[#EEEEEC] dark:border-[#303136]">
             {title ? (
-              <h3 className="text-base font-semibold text-[#171717] dark:text-[#ECECF1]">
+              <h3 className="text-base font-semibold text-[#171717] dark:text-[#F5F5F5]">
                 {title}
               </h3>
             ) : <div />}
@@ -75,7 +75,7 @@ export const Modal: React.FC<ModalProps> = ({
                 type="button"
                 onClick={onClose}
                 aria-label="Close dialog"
-                className="p-1 rounded-full text-[#8E8EA0] hover:text-neutral-600 dark:hover:text-[#ECECF1] hover:bg-neutral-100 dark:hover:bg-[#343541] transition-colors cursor-pointer"
+                className="p-1 rounded-full text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>

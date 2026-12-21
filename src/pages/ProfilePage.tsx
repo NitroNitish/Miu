@@ -141,7 +141,7 @@ export const ProfilePage: React.FC = () => {
   ];
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#FAF9F7] dark:bg-[#343541] pb-24 md:pb-8">
+    <div className="flex flex-col min-h-screen bg-[#FAF9F7] dark:bg-[#111214] pb-24 md:pb-8">
       <Toast
         message={toastMessage || ''}
         isOpen={!!toastMessage}
@@ -149,22 +149,22 @@ export const ProfilePage: React.FC = () => {
       />
 
       {/* Header */}
-      <header className="sticky top-0 z-30 bg-[#FAF9F7]/90 dark:bg-[#202123]/95 backdrop-blur-md border-b border-[#EEEEEC] dark:border-[#3E3F4B] px-4 py-3 safe-pt flex items-center justify-between">
+      <header className="sticky top-0 z-30 bg-[#FAF9F7]/90 dark:bg-[#111214]/90 backdrop-blur-md border-b border-[#EEEEEC] dark:border-[#303136] px-4 py-3 safe-pt flex items-center justify-between">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => navigate('/chat')}
-            className="p-1.5 -ml-1 rounded-full hover:bg-neutral-200/60 dark:hover:bg-[#343541] transition-colors text-neutral-700 dark:text-[#C5C5D2] cursor-pointer"
+            className="p-1.5 -ml-1 rounded-full hover:bg-neutral-200/60 dark:hover:bg-neutral-800 transition-colors text-neutral-700 dark:text-neutral-300 cursor-pointer"
             title="Back to Chat"
             aria-label="Back to Chat"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div className="flex items-baseline gap-1.5">
-            <h1 className="text-[27px] font-bold tracking-tight text-[#171717] dark:text-[#ECECF1]">
-              miu<span className="text-[#10A37F] dark:text-[#36C9A7]">.</span>
+            <h1 className="text-[27px] font-bold tracking-tight text-[#171717] dark:text-[#F5F5F5]">
+              miu<span className="text-[#A99BCB] dark:text-[#B6A4DC]">.</span>
             </h1>
-            <span className="text-[11px] text-[#8E8EA0] font-medium tracking-wider uppercase">
+            <span className="text-[11px] text-[#777777] dark:text-[#999999] font-medium tracking-wider uppercase">
               Settings
             </span>
           </div>
@@ -174,7 +174,7 @@ export const ProfilePage: React.FC = () => {
       {/* Main Container */}
       <main className="flex-1 max-w-xl w-full mx-auto p-4 sm:p-6 space-y-6">
         {/* Profile Card Section */}
-        <div className="flex flex-col items-center text-center p-6 bg-[#FFFFFF] dark:bg-[#444654] border border-[#EEEEEC] dark:border-[#3E3F4B] rounded-2xl shadow-xs animate-fade-in relative">
+        <div className="flex flex-col items-center text-center p-6 bg-[#FFFFFF] dark:bg-[#191A1D] border border-[#EEEEEC] dark:border-[#303136] rounded-2xl shadow-xs animate-fade-in relative">
           <div className="relative mb-3 group/avatar">
             <Avatar
               src={authUser?.avatar_url || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=400&q=80'}
@@ -188,7 +188,7 @@ export const ProfilePage: React.FC = () => {
               type="button"
               onClick={() => avatarFileInputRef.current?.click()}
               disabled={isUploadingAvatar}
-              className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-[#202123] text-[#ECECF1] border-2 border-[#FFFFFF] dark:border-[#444654] shadow-md flex items-center justify-center hover:scale-110 active:scale-95 transition-all cursor-pointer group-hover/avatar:bg-[#10A37F] group-hover/avatar:text-white"
+              className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-[#1A1A1A] text-white border-2 border-[#FFFFFF] dark:border-[#191A1D] shadow-md flex items-center justify-center hover:scale-110 active:scale-95 transition-all cursor-pointer group-hover/avatar:bg-[#A99BCB] dark:group-hover/avatar:bg-[#B6A4DC] dark:group-hover/avatar:text-[#111214]"
               title="Change profile photo"
               aria-label="Change profile photo"
             >
@@ -208,18 +208,18 @@ export const ProfilePage: React.FC = () => {
             />
           </div>
 
-          <h2 className="text-lg font-bold text-[#171717] dark:text-[#ECECF1]">
+          <h2 className="text-lg font-bold text-[#171717] dark:text-[#F5F5F5]">
             {authUser?.display_name || authUser?.username || 'Your Account'}
           </h2>
-          <p className="text-xs text-[#8E8EA0] mb-1">
+          <p className="text-xs text-[#777777] dark:text-[#999999] mb-1">
             {authUser?.username ? `@${authUser.username}` : '@you'}
           </p>
-          <p className="text-xs text-neutral-600 dark:text-[#C5C5D2] italic max-w-xs mb-3">
+          <p className="text-xs text-neutral-600 dark:text-neutral-400 italic max-w-xs mb-3">
             "{authUser?.bio || 'Private by design.'}"
           </p>
 
           <div className="flex items-center gap-2 mb-4">
-            <span className="text-[11px] text-[#21A366] bg-[#21A366]/10 px-2.5 py-0.5 rounded-full font-medium border border-[#21A366]/25 flex items-center gap-1">
+            <span className="text-[11px] text-[#35B779] bg-[#35B779]/10 px-2.5 py-0.5 rounded-full font-medium border border-[#35B779]/20 flex items-center gap-1">
               <Shield className="w-3 h-3" />
               <span>Direct Encrypted Space</span>
             </span>
@@ -227,7 +227,7 @@ export const ProfilePage: React.FC = () => {
 
           <button
             onClick={() => setIsEditProfileOpen(true)}
-            className="px-4 py-1.5 rounded-xl border border-neutral-200 dark:border-[#3E3F4B] dark:bg-[#202123] text-xs font-medium text-neutral-700 dark:text-[#ECECF1] hover:bg-neutral-100 dark:hover:bg-[#343541] transition-colors cursor-pointer"
+            className="px-4 py-1.5 rounded-xl border border-neutral-200 dark:border-neutral-700 text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
           >
             Edit profile
           </button>
@@ -235,33 +235,33 @@ export const ProfilePage: React.FC = () => {
 
         {/* PRIVATE CONNECTION & INVITATION SECTION */}
         <div className="space-y-2">
-          <h3 className="text-xs font-semibold text-[#8E8EA0] uppercase tracking-wider px-1">
+          <h3 className="text-xs font-semibold text-[#777777] dark:text-[#999999] uppercase tracking-wider px-1">
             Private Connection
           </h3>
-          <div className="bg-[#FFFFFF] dark:bg-[#444654] border border-[#EEEEEC] dark:border-[#3E3F4B] rounded-2xl p-4 shadow-xs space-y-3">
+          <div className="bg-[#FFFFFF] dark:bg-[#191A1D] border border-[#EEEEEC] dark:border-[#303136] rounded-2xl p-4 shadow-xs space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div
                   className={`w-9 h-9 rounded-full flex items-center justify-center ${
                     connection?.status === 'accepted'
-                      ? 'bg-[#21A366]/15 text-[#21A366]'
-                      : 'bg-[#EBA13A]/15 text-[#EBA13A]'
+                      ? 'bg-[#35B779]/10 text-[#35B779]'
+                      : 'bg-amber-500/10 text-amber-500'
                   }`}
                 >
                   <Shield className="w-4.5 h-4.5" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-[#171717] dark:text-[#ECECF1]">
+                    <span className="text-xs font-semibold text-[#171717] dark:text-[#F5F5F5]">
                       {connection?.status === 'accepted' ? 'Connected' : 'Awaiting Connection'}
                     </span>
                     <span
                       className={`w-2 h-2 rounded-full ${
-                        connection?.status === 'accepted' ? 'bg-[#21A366] animate-pulse' : 'bg-[#EBA13A]'
+                        connection?.status === 'accepted' ? 'bg-[#35B779] animate-pulse' : 'bg-amber-500'
                       }`}
                     />
                   </div>
-                  <p className="text-[11px] text-[#8E8EA0] dark:text-[#C5C5D2]">
+                  <p className="text-[11px] text-[#777777] dark:text-[#999999]">
                     {connection?.status === 'accepted'
                       ? `Exclusive link with @${partner.handle.replace('@', '')}`
                       : 'Invite your partner to establish your private space'}
@@ -273,7 +273,7 @@ export const ProfilePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleDisconnect}
-                  className="px-3 py-1.5 rounded-xl border border-[#D93A49]/40 text-[#D93A49] hover:bg-[#D93A49]/10 text-xs font-medium transition-colors cursor-pointer flex items-center gap-1.5"
+                  className="px-3 py-1.5 rounded-xl border border-red-200 dark:border-red-900/40 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 text-xs font-medium transition-colors cursor-pointer flex items-center gap-1.5"
                 >
                   <Unlink className="w-3.5 h-3.5" />
                   <span>Disconnect</span>
@@ -283,7 +283,7 @@ export const ProfilePage: React.FC = () => {
                   type="button"
                   onClick={handleGenerateInvite}
                   disabled={isGeneratingInvite}
-                  className="px-3.5 py-1.5 rounded-xl bg-[#10A37F] hover:bg-[#36C9A7] text-white text-xs font-semibold active:scale-95 transition-all cursor-pointer flex items-center gap-1.5 shadow-xs"
+                  className="px-3.5 py-1.5 rounded-xl bg-[#1E1F24] dark:bg-[#B6A4DC] text-white dark:text-[#111214] text-xs font-semibold hover:opacity-90 active:scale-95 transition-all cursor-pointer flex items-center gap-1.5 shadow-xs"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>{isGeneratingInvite ? 'Generating...' : 'Invite Someone'}</span>
@@ -295,10 +295,10 @@ export const ProfilePage: React.FC = () => {
 
         {/* SETTINGS GROUP 1: APPEARANCE */}
         <div className="space-y-2">
-          <h3 className="text-xs font-semibold text-[#8E8EA0] uppercase tracking-wider px-1">
+          <h3 className="text-xs font-semibold text-[#777777] dark:text-[#999999] uppercase tracking-wider px-1">
             Appearance
           </h3>
-          <div className="bg-[#FFFFFF] dark:bg-[#444654] border border-[#EEEEEC] dark:border-[#3E3F4B] rounded-2xl p-2 shadow-xs">
+          <div className="bg-[#FFFFFF] dark:bg-[#191A1D] border border-[#EEEEEC] dark:border-[#303136] rounded-2xl p-2 shadow-xs">
             <div className="grid grid-cols-3 gap-1.5">
               {themeOptions.map((opt) => {
                 const Icon = opt.icon;
@@ -312,8 +312,8 @@ export const ProfilePage: React.FC = () => {
                     }}
                     className={`flex flex-col items-center justify-center py-2.5 px-3 rounded-xl transition-all cursor-pointer ${
                       isSelected
-                        ? 'bg-neutral-100 dark:bg-[#202123] text-[#171717] dark:text-[#36C9A7] font-semibold ring-1 ring-neutral-300 dark:ring-[#36C9A7]/50'
-                        : 'text-[#8E8EA0] dark:text-[#C5C5D2] hover:bg-neutral-50 dark:hover:bg-[#343541]'
+                        ? 'bg-neutral-100 dark:bg-neutral-800 text-[#171717] dark:text-[#F5F5F5] font-semibold ring-1 ring-neutral-300 dark:ring-neutral-600'
+                        : 'text-[#777777] dark:text-[#999999] hover:bg-neutral-50 dark:hover:bg-neutral-800/40'
                     }`}
                   >
                     <Icon className="w-4 h-4 mb-1 stroke-[1.8]" />
@@ -327,19 +327,19 @@ export const ProfilePage: React.FC = () => {
 
         {/* SETTINGS GROUP 2: PRIVACY */}
         <div className="space-y-2">
-          <h3 className="text-xs font-semibold text-[#8E8EA0] uppercase tracking-wider px-1">
+          <h3 className="text-xs font-semibold text-[#777777] dark:text-[#999999] uppercase tracking-wider px-1">
             Privacy
           </h3>
-          <div className="bg-[#FFFFFF] dark:bg-[#444654] border border-[#EEEEEC] dark:border-[#3E3F4B] rounded-2xl divide-y divide-[#EEEEEC] dark:divide-[#3E3F4B] shadow-xs">
+          <div className="bg-[#FFFFFF] dark:bg-[#191A1D] border border-[#EEEEEC] dark:border-[#303136] rounded-2xl divide-y divide-[#EEEEEC] dark:divide-[#303136] shadow-xs">
             {/* Online visibility */}
             <div className="flex items-center justify-between p-3.5">
               <div className="flex items-center gap-3">
-                <Eye className="w-4 h-4 text-[#8E8EA0]" />
+                <Eye className="w-4 h-4 text-neutral-500" />
                 <div>
-                  <p className="text-xs font-medium text-[#171717] dark:text-[#ECECF1]">
+                  <p className="text-xs font-medium text-[#171717] dark:text-[#F5F5F5]">
                     Online visibility
                   </p>
-                  <p className="text-[11px] text-[#8E8EA0] dark:text-[#C5C5D2]">
+                  <p className="text-[11px] text-[#777777] dark:text-[#999999]">
                     Show when you are actively using miu
                   </p>
                 </div>
@@ -351,19 +351,19 @@ export const ProfilePage: React.FC = () => {
                   setOnlineVisibility(e.target.checked);
                   setToastMessage(e.target.checked ? 'Online status visible' : 'Online status hidden');
                 }}
-                className="w-4 h-4 accent-[#10A37F] cursor-pointer"
+                className="w-4 h-4 accent-[#202124] dark:accent-[#B6A4DC] cursor-pointer"
               />
             </div>
 
             {/* Last active */}
             <div className="flex items-center justify-between p-3.5">
               <div className="flex items-center gap-3">
-                <Clock className="w-4 h-4 text-[#8E8EA0]" />
+                <Clock className="w-4 h-4 text-neutral-500" />
                 <div>
-                  <p className="text-xs font-medium text-[#171717] dark:text-[#ECECF1]">
+                  <p className="text-xs font-medium text-[#171717] dark:text-[#F5F5F5]">
                     Last active timestamp
                   </p>
-                  <p className="text-[11px] text-[#8E8EA0] dark:text-[#C5C5D2]">
+                  <p className="text-[11px] text-[#777777] dark:text-[#999999]">
                     Display time since your last interaction
                   </p>
                 </div>
@@ -372,19 +372,19 @@ export const ProfilePage: React.FC = () => {
                 type="checkbox"
                 checked={lastActiveEnabled}
                 onChange={(e) => setLastActiveEnabled(e.target.checked)}
-                className="w-4 h-4 accent-[#10A37F] cursor-pointer"
+                className="w-4 h-4 accent-[#202124] dark:accent-[#B6A4DC] cursor-pointer"
               />
             </div>
 
             {/* Read receipts */}
             <div className="flex items-center justify-between p-3.5">
               <div className="flex items-center gap-3">
-                <CheckCheck className="w-4 h-4 text-[#8E8EA0]" />
+                <CheckCheck className="w-4 h-4 text-neutral-500" />
                 <div>
-                  <p className="text-xs font-medium text-[#171717] dark:text-[#ECECF1]">
+                  <p className="text-xs font-medium text-[#171717] dark:text-[#F5F5F5]">
                     Read receipts
                   </p>
-                  <p className="text-[11px] text-[#8E8EA0] dark:text-[#C5C5D2]">
+                  <p className="text-[11px] text-[#777777] dark:text-[#999999]">
                     Show double ticks when messages are viewed
                   </p>
                 </div>
@@ -396,7 +396,7 @@ export const ProfilePage: React.FC = () => {
                   setReadReceipts(e.target.checked);
                   setToastMessage(e.target.checked ? 'Read receipts enabled' : 'Read receipts turned off');
                 }}
-                className="w-4 h-4 accent-[#10A37F] cursor-pointer"
+                className="w-4 h-4 accent-[#202124] dark:accent-[#B6A4DC] cursor-pointer"
               />
             </div>
           </div>
@@ -404,18 +404,18 @@ export const ProfilePage: React.FC = () => {
 
         {/* SETTINGS GROUP 3: NOTIFICATIONS */}
         <div className="space-y-2">
-          <h3 className="text-xs font-semibold text-[#8E8EA0] uppercase tracking-wider px-1">
+          <h3 className="text-xs font-semibold text-[#777777] dark:text-[#999999] uppercase tracking-wider px-1">
             Notifications
           </h3>
-          <div className="bg-[#FFFFFF] dark:bg-[#444654] border border-[#EEEEEC] dark:border-[#3E3F4B] rounded-2xl divide-y divide-[#EEEEEC] dark:divide-[#3E3F4B] shadow-xs">
+          <div className="bg-[#FFFFFF] dark:bg-[#191A1D] border border-[#EEEEEC] dark:border-[#303136] rounded-2xl divide-y divide-[#EEEEEC] dark:divide-[#303136] shadow-xs">
             <div className="flex items-center justify-between p-3.5">
               <div className="flex items-center gap-3">
-                <Bell className="w-4 h-4 text-[#8E8EA0]" />
+                <Bell className="w-4 h-4 text-neutral-500" />
                 <div>
-                  <p className="text-xs font-medium text-[#171717] dark:text-[#ECECF1]">
+                  <p className="text-xs font-medium text-[#171717] dark:text-[#F5F5F5]">
                     Push notifications
                   </p>
-                  <p className="text-[11px] text-[#8E8EA0] dark:text-[#C5C5D2]">
+                  <p className="text-[11px] text-[#777777] dark:text-[#999999]">
                     Receive discreet alerts for new messages
                   </p>
                 </div>
@@ -424,18 +424,18 @@ export const ProfilePage: React.FC = () => {
                 type="checkbox"
                 checked={pushNotifications}
                 onChange={(e) => setPushNotifications(e.target.checked)}
-                className="w-4 h-4 accent-[#10A37F] cursor-pointer"
+                className="w-4 h-4 accent-[#202124] dark:accent-[#B6A4DC] cursor-pointer"
               />
             </div>
 
             <div className="flex items-center justify-between p-3.5">
               <div className="flex items-center gap-3">
-                <Volume2 className="w-4 h-4 text-[#8E8EA0]" />
+                <Volume2 className="w-4 h-4 text-neutral-500" />
                 <div>
-                  <p className="text-xs font-medium text-[#171717] dark:text-[#ECECF1]">
+                  <p className="text-xs font-medium text-[#171717] dark:text-[#F5F5F5]">
                     Message sounds
                   </p>
-                  <p className="text-[11px] text-[#8E8EA0] dark:text-[#C5C5D2]">
+                  <p className="text-[11px] text-[#777777] dark:text-[#999999]">
                     Subtle acoustic feedback on send and receive
                   </p>
                 </div>
@@ -444,7 +444,7 @@ export const ProfilePage: React.FC = () => {
                 type="checkbox"
                 checked={messageSounds}
                 onChange={(e) => setMessageSounds(e.target.checked)}
-                className="w-4 h-4 accent-[#10A37F] cursor-pointer"
+                className="w-4 h-4 accent-[#202124] dark:accent-[#B6A4DC] cursor-pointer"
               />
             </div>
           </div>
@@ -452,24 +452,24 @@ export const ProfilePage: React.FC = () => {
 
         {/* SETTINGS GROUP 4: STORAGE */}
         <div className="space-y-2">
-          <h3 className="text-xs font-semibold text-[#8E8EA0] uppercase tracking-wider px-1">
+          <h3 className="text-xs font-semibold text-[#777777] dark:text-[#999999] uppercase tracking-wider px-1">
             Storage & Data
           </h3>
-          <div className="bg-[#FFFFFF] dark:bg-[#444654] border border-[#EEEEEC] dark:border-[#3E3F4B] rounded-2xl p-3.5 flex items-center justify-between shadow-xs">
+          <div className="bg-[#FFFFFF] dark:bg-[#191A1D] border border-[#EEEEEC] dark:border-[#303136] rounded-2xl p-3.5 flex items-center justify-between shadow-xs">
             <div className="flex items-center gap-3">
-              <HardDrive className="w-4 h-4 text-[#8E8EA0]" />
+              <HardDrive className="w-4 h-4 text-neutral-500" />
               <div>
-                <p className="text-xs font-medium text-[#171717] dark:text-[#ECECF1]">
+                <p className="text-xs font-medium text-[#171717] dark:text-[#F5F5F5]">
                   Temporary media cache
                 </p>
-                <p className="text-[11px] text-[#8E8EA0] dark:text-[#C5C5D2]">
+                <p className="text-[11px] text-[#777777] dark:text-[#999999]">
                   Local cached photos and voice previews ({cacheSize})
                 </p>
               </div>
             </div>
             <button
               onClick={handleClearCache}
-              className="px-3 py-1 rounded-xl bg-neutral-100 dark:bg-[#202123] border border-transparent dark:border-[#3E3F4B] text-xs font-medium text-neutral-700 dark:text-[#ECECF1] hover:bg-neutral-200 dark:hover:bg-[#343541] transition-colors cursor-pointer"
+              className="px-3 py-1 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700 transition-colors cursor-pointer"
             >
               Clear
             </button>
@@ -478,21 +478,21 @@ export const ProfilePage: React.FC = () => {
 
         {/* SETTINGS GROUP 5: ACCOUNT */}
         <div className="space-y-2">
-          <h3 className="text-xs font-semibold text-[#8E8EA0] uppercase tracking-wider px-1">
+          <h3 className="text-xs font-semibold text-[#777777] dark:text-[#999999] uppercase tracking-wider px-1">
             Account & Security
           </h3>
-          <div className="bg-[#FFFFFF] dark:bg-[#444654] border border-[#EEEEEC] dark:border-[#3E3F4B] rounded-2xl divide-y divide-[#EEEEEC] dark:divide-[#3E3F4B] shadow-xs">
+          <div className="bg-[#FFFFFF] dark:bg-[#191A1D] border border-[#EEEEEC] dark:border-[#303136] rounded-2xl divide-y divide-[#EEEEEC] dark:divide-[#303136] shadow-xs">
             {authUser && (
               <div className="p-3.5 flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-semibold text-[#171717] dark:text-[#ECECF1]">
+                  <p className="text-xs font-semibold text-[#171717] dark:text-[#F5F5F5]">
                     Logged in as
                   </p>
-                  <p className="text-[11px] text-[#8E8EA0] dark:text-[#C5C5D2]">
+                  <p className="text-[11px] text-[#777777] dark:text-[#999999]">
                     @{authUser.username} ({authUser.display_name})
                   </p>
                 </div>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-[#202123] text-neutral-600 dark:text-[#C5C5D2] font-medium border border-neutral-200 dark:border-[#3E3F4B]">
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 font-medium border border-neutral-200 dark:border-neutral-700">
                   Active User
                 </span>
               </div>
@@ -500,15 +500,15 @@ export const ProfilePage: React.FC = () => {
 
             <button
               onClick={() => setIsPasswordModalOpen(true)}
-              className="w-full flex items-center justify-between p-3.5 hover:bg-neutral-50 dark:hover:bg-[#343541]/50 transition-colors text-left cursor-pointer"
+              className="w-full flex items-center justify-between p-3.5 hover:bg-neutral-50 dark:hover:bg-neutral-800/40 transition-colors text-left cursor-pointer"
             >
               <div className="flex items-center gap-3">
-                <KeyRound className="w-4 h-4 text-[#8E8EA0]" />
-                <span className="text-xs font-medium text-[#171717] dark:text-[#ECECF1]">
+                <KeyRound className="w-4 h-4 text-neutral-500" />
+                <span className="text-xs font-medium text-[#171717] dark:text-[#F5F5F5]">
                   Change application passcode
                 </span>
               </div>
-              <ChevronRight className="w-4 h-4 text-[#8E8EA0]" />
+              <ChevronRight className="w-4 h-4 text-neutral-400" />
             </button>
 
             <button
@@ -518,7 +518,7 @@ export const ProfilePage: React.FC = () => {
                   navigate('/login');
                 }
               }}
-              className="w-full flex items-center gap-3 p-3.5 text-[#D93A49] hover:bg-[#D93A49]/10 transition-colors text-left cursor-pointer"
+              className="w-full flex items-center gap-3 p-3.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors text-left cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
               <span className="text-xs font-medium">Log out</span>
@@ -535,30 +535,30 @@ export const ProfilePage: React.FC = () => {
       >
         <div className="space-y-4 py-1">
           <div className="text-center space-y-1">
-            <p className="text-sm font-semibold text-[#171717] dark:text-[#ECECF1]">
+            <p className="text-sm font-semibold text-[#171717] dark:text-[#F5F5F5]">
               Your invitation is ready.
             </p>
-            <p className="text-xs text-[#8E8EA0] dark:text-[#C5C5D2]">
+            <p className="text-xs text-[#777777] dark:text-[#999999]">
               Share this single-use link or code with the one person you want to connect with.
             </p>
           </div>
 
           {/* Invitation Link Box */}
           <div className="space-y-1.5">
-            <label className="text-[11px] font-semibold text-[#8E8EA0] uppercase tracking-wider">
+            <label className="text-[11px] font-semibold text-[#777777] dark:text-[#999999] uppercase tracking-wider">
               Invitation Link
             </label>
-            <div className="flex items-center gap-2 p-2.5 rounded-xl bg-neutral-100 dark:bg-[#202123] border border-neutral-200 dark:border-[#3E3F4B]">
-              <LinkIcon className="w-4 h-4 text-[#8E8EA0] shrink-0" />
+            <div className="flex items-center gap-2 p-2.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700">
+              <LinkIcon className="w-4 h-4 text-neutral-400 shrink-0" />
               <input
                 readOnly
                 value={inviteData?.link || ''}
-                className="flex-1 bg-transparent text-xs text-[#171717] dark:text-[#ECECF1] outline-none truncate font-mono"
+                className="flex-1 bg-transparent text-xs text-[#171717] dark:text-[#F5F5F5] outline-none truncate font-mono"
               />
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="px-3 py-1 rounded-lg bg-[#10A37F] hover:bg-[#36C9A7] text-white text-xs font-semibold active:scale-95 transition-all cursor-pointer shrink-0 flex items-center gap-1"
+                className="px-3 py-1 rounded-lg bg-[#202124] text-white dark:bg-[#B6A4DC] dark:text-[#111214] text-xs font-semibold hover:opacity-90 active:scale-95 transition-all cursor-pointer shrink-0 flex items-center gap-1"
               >
                 <Copy className="w-3.5 h-3.5" />
                 <span>Copy Link</span>
@@ -568,17 +568,17 @@ export const ProfilePage: React.FC = () => {
 
           {/* Invitation Short Code */}
           <div className="space-y-1.5">
-            <label className="text-[11px] font-semibold text-[#8E8EA0] uppercase tracking-wider">
+            <label className="text-[11px] font-semibold text-[#777777] dark:text-[#999999] uppercase tracking-wider">
               Short Code
             </label>
-            <div className="flex items-center justify-between p-2.5 rounded-xl bg-neutral-100 dark:bg-[#202123] border border-neutral-200 dark:border-[#3E3F4B]">
-              <span className="text-sm font-bold font-mono tracking-wider text-[#171717] dark:text-[#ECECF1] pl-1">
+            <div className="flex items-center justify-between p-2.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700">
+              <span className="text-sm font-bold font-mono tracking-wider text-[#171717] dark:text-[#F5F5F5] pl-1">
                 {inviteData?.shortCode || ''}
               </span>
               <button
                 type="button"
                 onClick={handleCopyCode}
-                className="px-3 py-1 rounded-lg border border-neutral-300 dark:border-[#3E3F4B] text-xs font-medium text-neutral-700 dark:text-[#ECECF1] hover:bg-neutral-200 dark:hover:bg-[#343541] transition-colors cursor-pointer flex items-center gap-1"
+                className="px-3 py-1 rounded-lg border border-neutral-300 dark:border-neutral-600 text-xs font-medium text-neutral-700 dark:text-neutral-200 hover:bg-neutral-200 dark:hover:bg-neutral-700 transition-colors cursor-pointer flex items-center gap-1"
               >
                 <Copy className="w-3.5 h-3.5" />
                 <span>Copy Code</span>
@@ -586,7 +586,7 @@ export const ProfilePage: React.FC = () => {
             </div>
           </div>
 
-          <p className="text-[11px] text-center text-[#8E8EA0] pt-1">
+          <p className="text-[11px] text-center text-[#8C867E] dark:text-[#999999] pt-1">
             Expires in 24 hours. Single-use only.
           </p>
         </div>
@@ -611,7 +611,7 @@ export const ProfilePage: React.FC = () => {
                 type="button"
                 onClick={() => avatarFileInputRef.current?.click()}
                 disabled={isUploadingAvatar}
-                className="absolute -bottom-1 -right-1 p-1.5 rounded-full bg-[#202123] text-[#ECECF1] border-2 border-white dark:border-[#444654] shadow-sm hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                className="absolute -bottom-1 -right-1 p-1.5 rounded-full bg-[#1A1A1A] text-white border-2 border-white dark:border-[#191A1D] shadow-sm hover:scale-105 active:scale-95 transition-all cursor-pointer"
                 title="Change photo"
               >
                 {isUploadingAvatar ? (
@@ -627,20 +627,20 @@ export const ProfilePage: React.FC = () => {
                 type="button"
                 onClick={() => avatarFileInputRef.current?.click()}
                 disabled={isUploadingAvatar}
-                className="text-xs font-semibold text-[#10A37F] dark:text-[#36C9A7] hover:underline cursor-pointer"
+                className="text-xs font-semibold text-[#A99BCB] dark:text-[#B6A4DC] hover:underline cursor-pointer"
               >
                 {isUploadingAvatar ? 'Uploading...' : 'Change Photo'}
               </button>
               {authUser?.avatar_url && (
                 <>
-                  <span className="text-[#8E8EA0] text-xs">•</span>
+                  <span className="text-neutral-400 text-xs">•</span>
                   <button
                     type="button"
                     onClick={async () => {
                       await updateProfile({ avatarUrl: '' });
                       setToastMessage('Profile photo removed');
                     }}
-                    className="text-xs text-[#D93A49] hover:underline cursor-pointer"
+                    className="text-xs text-red-400 hover:underline cursor-pointer"
                   >
                     Remove
                   </button>
@@ -650,7 +650,7 @@ export const ProfilePage: React.FC = () => {
           </div>
 
           <div>
-            <label className="text-[11px] font-semibold text-[#8E8EA0] uppercase">
+            <label className="text-[11px] font-semibold text-neutral-500 uppercase">
               Display Name
             </label>
             <input
@@ -658,12 +658,12 @@ export const ProfilePage: React.FC = () => {
               value={editName}
               onChange={(e) => setEditName(e.target.value)}
               placeholder="Your display name"
-              className="w-full mt-1 px-3 py-2 bg-neutral-50 dark:bg-[#343541] border border-neutral-200 dark:border-[#3E3F4B] rounded-xl text-xs text-[#171717] dark:text-[#ECECF1] focus:outline-none focus:border-[#36C9A7]"
+              className="w-full mt-1 px-3 py-2 bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl text-xs text-[#171717] dark:text-[#F5F5F5] focus:outline-none focus:border-[#A99BCB]"
             />
           </div>
 
           <div>
-            <label className="text-[11px] font-semibold text-[#8E8EA0] uppercase">
+            <label className="text-[11px] font-semibold text-neutral-500 uppercase">
               Bio Note
             </label>
             <input
@@ -671,7 +671,7 @@ export const ProfilePage: React.FC = () => {
               value={editBio}
               onChange={(e) => setEditBio(e.target.value)}
               placeholder="Bio or status"
-              className="w-full mt-1 px-3 py-2 bg-neutral-50 dark:bg-[#343541] border border-neutral-200 dark:border-[#3E3F4B] rounded-xl text-xs text-[#171717] dark:text-[#ECECF1] focus:outline-none focus:border-[#36C9A7]"
+              className="w-full mt-1 px-3 py-2 bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl text-xs text-[#171717] dark:text-[#F5F5F5] focus:outline-none focus:border-[#A99BCB]"
             />
           </div>
 
@@ -691,7 +691,7 @@ export const ProfilePage: React.FC = () => {
               }
             }}
             disabled={isSavingProfile}
-            className="w-full mt-2 py-2 rounded-xl bg-[#10A37F] hover:bg-[#36C9A7] text-white text-xs font-semibold active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-1.5"
+            className="w-full mt-2 py-2 rounded-xl bg-[#202124] text-white dark:bg-[#B6A4DC] dark:text-[#111214] text-xs font-semibold hover:opacity-90 active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-1.5"
           >
             {isSavingProfile ? (
               <div className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
@@ -709,26 +709,26 @@ export const ProfilePage: React.FC = () => {
       >
         <div className="space-y-3">
           <div>
-            <label className="text-[11px] font-semibold text-[#8E8EA0] uppercase">
+            <label className="text-[11px] font-semibold text-neutral-500 uppercase">
               Current Passcode
             </label>
             <input
               type="password"
               placeholder="••••"
               maxLength={6}
-              className="w-full mt-1 px-3 py-2 bg-neutral-50 dark:bg-[#343541] border border-neutral-200 dark:border-[#3E3F4B] rounded-xl text-xs text-center tracking-widest text-[#171717] dark:text-[#ECECF1] focus:outline-none focus:border-[#36C9A7]"
+              className="w-full mt-1 px-3 py-2 bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl text-xs text-center tracking-widest text-[#171717] dark:text-[#F5F5F5] focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="text-[11px] font-semibold text-[#8E8EA0] uppercase">
+            <label className="text-[11px] font-semibold text-neutral-500 uppercase">
               New Passcode
             </label>
             <input
               type="password"
               placeholder="••••"
               maxLength={6}
-              className="w-full mt-1 px-3 py-2 bg-neutral-50 dark:bg-[#343541] border border-neutral-200 dark:border-[#3E3F4B] rounded-xl text-xs text-center tracking-widest text-[#171717] dark:text-[#ECECF1] focus:outline-none focus:border-[#36C9A7]"
+              className="w-full mt-1 px-3 py-2 bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl text-xs text-center tracking-widest text-[#171717] dark:text-[#F5F5F5] focus:outline-none"
             />
           </div>
 
@@ -737,7 +737,7 @@ export const ProfilePage: React.FC = () => {
               setIsPasswordModalOpen(false);
               setToastMessage('Passcode updated successfully');
             }}
-            className="w-full mt-2 py-2 rounded-xl bg-[#10A37F] hover:bg-[#36C9A7] text-white text-xs font-semibold transition-colors cursor-pointer"
+            className="w-full mt-2 py-2 rounded-xl bg-[#202124] text-white dark:bg-[#B6A4DC] dark:text-[#111214] text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
           >
             Update Passcode
           </button>

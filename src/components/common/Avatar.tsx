@@ -65,7 +65,7 @@ export const Avatar: React.FC<AvatarProps> = ({
 
       {showOnline && (
         <span
-          className={`absolute bottom-0 right-0 ${indicatorSizes[size]} bg-[#21A366] rounded-full ring-[#FAF9F7] dark:ring-[#343541]`}
+          className={`absolute bottom-0 right-0 ${indicatorSizes[size]} bg-[#35B779] rounded-full ring-[#FAF9F7] dark:ring-[#191A1D]`}
           title="Online"
         />
       )}

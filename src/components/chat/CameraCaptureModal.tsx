@@ -60,8 +60,8 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
       badge: '1',
       description: 'Recipient can view once',
       icon: Eye,
-      accentColor: 'border-[#10A37F] text-[#36C9A7] bg-[#10A37F]/15',
-      activeBg: 'bg-[#10A37F]',
+      accentColor: 'border-[#D91A8E] text-[#D91A8E] bg-[#D91A8E]/15',
+      activeBg: 'bg-gradient-to-r from-[#D91A8E] to-[#C026D3]',
     },
     {
       limit: 2,
@@ -69,8 +69,8 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
       badge: '2',
       description: 'Recipient can replay once (2 views)',
       icon: RotateCcw,
-      accentColor: 'border-[#3A8BCD] text-[#3A8BCD] bg-[#3A8BCD]/15',
-      activeBg: 'bg-[#3A8BCD]',
+      accentColor: 'border-[#3797F0] text-[#3797F0] bg-[#3797F0]/15',
+      activeBg: 'bg-[#3797F0]',
     },
     {
       limit: 0,
@@ -78,8 +78,8 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
       badge: '∞',
       description: 'Permanently visible in conversation',
       icon: Infinity,
-      accentColor: 'border-[#36C9A7] text-[#36C9A7] bg-[#36C9A7]/15',
-      activeBg: 'bg-gradient-to-r from-[#10A37F] to-[#36C9A7]',
+      accentColor: 'border-[#B6A4DC] text-[#B6A4DC] bg-[#B6A4DC]/15',
+      activeBg: 'bg-gradient-to-r from-[#6366F1] to-[#8B5CF6]',
     },
   ];
 
@@ -122,10 +122,10 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
             <span
               className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold ${
                 viewLimit === 1
-                  ? 'bg-[#10A37F] text-white'
+                  ? 'bg-[#D91A8E] text-white'
                   : viewLimit === 2
-                  ? 'bg-[#3A8BCD] text-white'
-                  : 'bg-[#36C9A7] text-[#202123]'
+                  ? 'bg-[#3797F0] text-white'
+                  : 'bg-[#B6A4DC] text-[#111214]'
               }`}
             >
               {currentMode.badge}
@@ -216,10 +216,10 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
             disabled={isSending}
             className={`px-6 py-2.5 rounded-full font-bold text-xs flex items-center gap-2 transition-all active:scale-95 shadow-lg cursor-pointer ${
               viewLimit === 1
-                ? 'bg-[#10A37F] text-white hover:bg-[#36C9A7]'
+                ? 'bg-gradient-to-r from-[#D91A8E] to-[#C026D3] text-white hover:opacity-95'
                 : viewLimit === 2
-                ? 'bg-[#3A8BCD] text-white hover:bg-[#499ce0]'
-                : 'bg-gradient-to-r from-[#10A37F] to-[#36C9A7] text-white hover:opacity-95'
+                ? 'bg-[#3797F0] text-white hover:bg-[#2884db]'
+                : 'bg-gradient-to-r from-[#6366F1] to-[#8B5CF6] text-white hover:opacity-95'
             } disabled:opacity-50`}
           >
             {isSending ? (

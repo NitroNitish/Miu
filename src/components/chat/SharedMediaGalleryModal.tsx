@@ -137,12 +137,12 @@ export const SharedMediaGalleryModal: React.FC<SharedMediaGalleryModalProps> = (
   return (
     <div
       className={`fixed inset-0 z-[80] flex flex-col items-center animate-fade-in ${
-        isMonthsaryTheme ? 'bg-[#0C0103] text-[#FFF1F3]' : 'bg-[#343541] text-[#ECECF1]'
+        isMonthsaryTheme ? 'bg-[#0C0103] text-[#FFF1F3]' : 'bg-[#000000] text-white'
       }`}
     >
       <div
         className={`w-full max-w-[751px] flex-1 min-h-0 flex flex-col border-x overflow-hidden ${
-          isMonthsaryTheme ? 'border-[#3D0D17]' : 'border-[#3E3F4B]'
+          isMonthsaryTheme ? 'border-[#3D0D17]' : 'border-[#1A1A1A]/60'
         }`}
       >
         {/* Minimal Gallery Top Bar */}
@@ -150,7 +150,7 @@ export const SharedMediaGalleryModal: React.FC<SharedMediaGalleryModalProps> = (
           className={`shrink-0 px-3.5 py-3 flex items-center gap-3 border-b select-none ${
             isMonthsaryTheme
               ? 'bg-[#170308]/95 border-[#3F0E19]'
-              : 'bg-[#202123] border-[#3E3F4B]'
+              : 'bg-[#000000] border-[#1A1A1A]'
           }`}
         >
           <button
@@ -158,7 +158,7 @@ export const SharedMediaGalleryModal: React.FC<SharedMediaGalleryModalProps> = (
             onClick={onClose}
             aria-label="Back to chat"
             className={`p-1.5 -ml-1 rounded-full active:scale-95 transition-all cursor-pointer ${
-              isMonthsaryTheme ? 'text-[#FCECEF] hover:bg-[#330913]' : 'text-[#ECECF1] hover:bg-[#343541]'
+              isMonthsaryTheme ? 'text-[#FCECEF] hover:bg-[#330913]' : 'text-white hover:bg-[#1A1A1A]'
             }`}
           >
             <ArrowLeft className="w-5 h-5 stroke-[2]" />
@@ -170,7 +170,7 @@ export const SharedMediaGalleryModal: React.FC<SharedMediaGalleryModalProps> = (
             </h2>
             <p
               className={`text-[12px] truncate mt-0.5 ${
-                isMonthsaryTheme ? 'text-[#C98C9B]' : 'text-[#8E8EA0]'
+                isMonthsaryTheme ? 'text-[#C98C9B]' : 'text-[#737373]'
               }`}
             >
               {partner.name}
@@ -187,10 +187,10 @@ export const SharedMediaGalleryModal: React.FC<SharedMediaGalleryModalProps> = (
             <div className="h-full flex flex-col items-center justify-center py-16 gap-3 select-none">
               <Loader2
                 className={`w-6 h-6 animate-spin ${
-                  isMonthsaryTheme ? 'text-[#E57391]' : 'text-[#36C9A7]'
+                  isMonthsaryTheme ? 'text-[#E57391]' : 'text-[#B6A4DC]'
                 }`}
               />
-              <span className={`text-xs ${isMonthsaryTheme ? 'text-[#C98C9B]' : 'text-[#C5C5D2]'}`}>
+              <span className={`text-xs ${isMonthsaryTheme ? 'text-[#C98C9B]' : 'text-neutral-400'}`}>
                 Loading shared media...
               </span>
             </div>
@@ -200,13 +200,13 @@ export const SharedMediaGalleryModal: React.FC<SharedMediaGalleryModalProps> = (
                 className={`w-12 h-12 rounded-full border flex items-center justify-center mb-3 ${
                   isMonthsaryTheme
                     ? 'bg-[#25070F] border-[#4E1523] text-[#D696A6]'
-                    : 'bg-[#444654] border-[#3E3F4B] text-[#36C9A7]'
+                    : 'bg-[#121212] border-[#262626] text-neutral-500'
                 }`}
               >
                 <ImageIcon className="w-5 h-5 stroke-[1.7]" />
               </div>
               <p className="text-sm font-medium">No shared media yet</p>
-              <p className={`text-xs mt-1 ${isMonthsaryTheme ? 'text-[#C98C9B]' : 'text-[#C5C5D2]'}`}>
+              <p className={`text-xs mt-1 ${isMonthsaryTheme ? 'text-[#C98C9B]' : 'text-[#737373]'}`}>
                 Photos and videos from this conversation appear here.
               </p>
             </div>
@@ -224,7 +224,7 @@ export const SharedMediaGalleryModal: React.FC<SharedMediaGalleryModalProps> = (
                       onClick={() => setSelectedIndex(idx)}
                       aria-label={videoItem ? `Open video (${idx + 1})` : `Open photo (${idx + 1})`}
                       className={`relative aspect-square overflow-hidden rounded-lg group cursor-pointer focus:outline-none ${
-                        isMonthsaryTheme ? 'bg-[#1D040B]' : 'bg-[#202123]'
+                        isMonthsaryTheme ? 'bg-[#1D040B]' : 'bg-[#111111]'
                       }`}
                     >
                       {videoItem ? (
@@ -264,10 +264,10 @@ export const SharedMediaGalleryModal: React.FC<SharedMediaGalleryModalProps> = (
               {/* Infinite scroll pagination sentinel */}
               <div ref={sentinelRef} className="py-4 flex items-center justify-center">
                 {isLoadingMore && (
-                  <div className="flex items-center gap-2 text-xs text-[#C5C5D2]">
+                  <div className="flex items-center gap-2 text-xs text-neutral-400">
                     <Loader2
                       className={`w-4 h-4 animate-spin ${
-                        isMonthsaryTheme ? 'text-[#E57391]' : 'text-[#36C9A7]'
+                        isMonthsaryTheme ? 'text-[#E57391]' : 'text-[#B6A4DC]'
                       }`}
                     />
                     <span>Loading more...</span>

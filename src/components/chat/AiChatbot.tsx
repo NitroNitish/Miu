@@ -576,10 +576,10 @@ export const AiChatbot: React.FC<AiChatbotProps> = ({ onTriggerSecretCommand }) 
   return (
     <div
       style={{ height: viewportHeight ? `${viewportHeight}px` : '100dvh' }}
-      className="w-full max-h-[100dvh] bg-[#FAF9F7] dark:bg-[#343541] text-[#171717] dark:text-[#ECECF1] flex flex-col items-center overflow-hidden relative"
+      className="w-full max-h-[100dvh] bg-[#FAF9F7] dark:bg-[#111214] text-[#171717] dark:text-[#F5F5F5] flex flex-col items-center overflow-hidden relative"
     >
       {/* 760px reference container */}
-      <div className="w-full max-w-[760px] flex-1 min-h-0 flex flex-col bg-[#FAF9F7] dark:bg-[#343541] relative overflow-hidden">
+      <div className="w-full max-w-[760px] flex-1 min-h-0 flex flex-col bg-[#FAF9F7] dark:bg-[#111214] relative overflow-hidden">
         
         {/* ========================================================= */}
         {/* FLOATING TOP BUTTONS (NO HEADER BAR!)                     */}
@@ -591,7 +591,7 @@ export const AiChatbot: React.FC<AiChatbotProps> = ({ onTriggerSecretCommand }) 
             onClick={() => setShowRecentChats(true)}
             aria-label="Recent chats"
             title="Recent chats"
-            className="w-10 h-10 rounded-full border border-[#DCDAD5] dark:border-[#3E3F4B] bg-[#FFFFFF] dark:bg-[#444654] flex items-center justify-center text-[#171717] dark:text-[#ECECF1] hover:opacity-85 active:scale-95 transition-all shadow-xs cursor-pointer shrink-0"
+            className="w-10 h-10 rounded-full border border-[#DCDAD5] dark:border-[#2C2E35] bg-[#FFFFFF] dark:bg-[#191A1D] flex items-center justify-center text-[#171717] dark:text-[#F5F5F5] hover:opacity-80 active:scale-95 transition-all shadow-xs cursor-pointer shrink-0"
           >
             <Menu className="w-5 h-5 stroke-[2]" />
           </button>
@@ -602,7 +602,7 @@ export const AiChatbot: React.FC<AiChatbotProps> = ({ onTriggerSecretCommand }) 
             onClick={handleNewChat}
             title="New Conversation"
             aria-label="New Conversation"
-            className="w-10 h-10 rounded-full border border-[#DCDAD5] dark:border-[#3E3F4B] bg-[#FFFFFF] dark:bg-[#444654] flex items-center justify-center text-[#171717] dark:text-[#ECECF1] hover:opacity-85 active:scale-95 transition-all shadow-xs cursor-pointer shrink-0"
+            className="w-10 h-10 rounded-full border border-[#DCDAD5] dark:border-[#2C2E35] bg-[#FFFFFF] dark:bg-[#191A1D] flex items-center justify-center text-[#171717] dark:text-[#F5F5F5] hover:opacity-80 active:scale-95 transition-all shadow-xs cursor-pointer shrink-0"
           >
             <MessageCircle className="w-5 h-5 stroke-[1.8]" />
           </button>
@@ -669,8 +669,8 @@ export const AiChatbot: React.FC<AiChatbotProps> = ({ onTriggerSecretCommand }) 
               
               {/* BIG miu. LOGO: PLACED A LITTLE BIT DOWN & CENTERED */}
               <div className="w-full flex justify-center items-center pt-2 sm:pt-4 pb-2">
-                <h1 className="text-[52px] sm:text-[68px] font-bold tracking-tight text-[#171717] dark:text-[#ECECF1] select-none leading-none">
-                  miu<span className="text-[#10A37F] dark:text-[#36C9A7]">.</span>
+                <h1 className="text-[52px] sm:text-[68px] font-bold tracking-tight text-[#171717] dark:text-[#F5F5F5] select-none leading-none">
+                  miu<span className="text-[#A99BCB] dark:text-[#B6A4DC]">.</span>
                 </h1>
               </div>
 
@@ -680,7 +680,7 @@ export const AiChatbot: React.FC<AiChatbotProps> = ({ onTriggerSecretCommand }) 
               {/* LOWER SECTION: CENTERED "Explore" & OPPOSITE DIRECTION MARQUEES */}
               <div className="pb-4 w-full overflow-hidden">
                 {/* Word Explore in the Centre */}
-                <h3 className="text-center text-[18px] font-bold tracking-tight text-[#171717] dark:text-[#ECECF1] mb-3">
+                <h3 className="text-center text-[18px] font-bold tracking-tight text-[#171717] dark:text-[#F5F5F5] mb-3">
                   Explore
                 </h3>
 
@@ -692,7 +692,7 @@ export const AiChatbot: React.FC<AiChatbotProps> = ({ onTriggerSecretCommand }) 
                         key={`${pill}-${idx}`}
                         type="button"
                         onClick={() => handleSendText(pill)}
-                        className="px-4 py-2 rounded-2xl border border-[#DCDAD5] dark:border-[#3E3F4B] bg-[#FFFFFF] dark:bg-[#444654] text-xs sm:text-sm font-medium text-[#171717] dark:text-[#ECECF1] hover:border-[#10A37F] dark:hover:border-[#36C9A7] active:scale-95 transition-all shadow-2xs whitespace-nowrap cursor-pointer shrink-0"
+                        className="px-4 py-2 rounded-2xl border border-[#DCDAD5] dark:border-[#2C2E35] bg-[#FFFFFF] dark:bg-[#191A1D] text-xs sm:text-sm font-medium text-[#171717] dark:text-[#F5F5F5] hover:border-[#A99BCB] dark:hover:border-[#B6A4DC] active:scale-95 transition-all shadow-2xs whitespace-nowrap cursor-pointer shrink-0"
                       >
                         {pill}
                       </button>
@@ -708,7 +708,7 @@ export const AiChatbot: React.FC<AiChatbotProps> = ({ onTriggerSecretCommand }) 
                         key={`${pill}-${idx}`}
                         type="button"
                         onClick={() => handleSendText(pill)}
-                        className="px-4 py-2 rounded-2xl border border-[#DCDAD5] dark:border-[#3E3F4B] bg-[#FFFFFF] dark:bg-[#444654] text-xs sm:text-sm font-medium text-[#171717] dark:text-[#ECECF1] hover:border-[#10A37F] dark:hover:border-[#36C9A7] active:scale-95 transition-all shadow-2xs whitespace-nowrap cursor-pointer shrink-0"
+                        className="px-4 py-2 rounded-2xl border border-[#DCDAD5] dark:border-[#2C2E35] bg-[#FFFFFF] dark:bg-[#191A1D] text-xs sm:text-sm font-medium text-[#171717] dark:text-[#F5F5F5] hover:border-[#A99BCB] dark:hover:border-[#B6A4DC] active:scale-95 transition-all shadow-2xs whitespace-nowrap cursor-pointer shrink-0"
                       >
                         {pill}
                       </button>
@@ -736,15 +736,15 @@ export const AiChatbot: React.FC<AiChatbotProps> = ({ onTriggerSecretCommand }) 
                     }`}
                   >
                     {!isUser && (
-                      <div className="w-7 h-7 rounded-full bg-[#10A37F] text-white flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">
+                      <div className="w-7 h-7 rounded-full bg-[#171717] dark:bg-[#F5F5F5] text-white dark:text-[#171717] flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">
                         m.
                       </div>
                     )}
                     <div
                       className={`rounded-2xl px-4 py-2.5 text-[14.5px] leading-relaxed break-words shadow-xs ${
                         isUser
-                          ? 'bg-[#10A37F] text-white rounded-tr-xs'
-                          : 'bg-[#FFFFFF] dark:bg-[#444654] text-[#171717] dark:text-[#ECECF1] border border-[#EEEEEC] dark:border-[#3E3F4B] rounded-tl-xs whitespace-pre-wrap'
+                          ? 'bg-[#171717] dark:bg-[#F5F5F5] text-white dark:text-[#171717] rounded-tr-xs'
+                          : 'bg-[#FFFFFF] dark:bg-[#191A1D] text-[#171717] dark:text-[#EAEAEA] border border-[#EEEEEC] dark:border-[#303136] rounded-tl-xs whitespace-pre-wrap'
                       }`}
                     >
                       {msg.content}
@@ -758,7 +758,7 @@ export const AiChatbot: React.FC<AiChatbotProps> = ({ onTriggerSecretCommand }) 
                         transition: isActivelyDragging ? 'none' : 'opacity 200ms ease',
                       }}
                     >
-                      <span className="text-[11px] font-medium text-[#8E8EA0] whitespace-nowrap tabular-nums tracking-tight">
+                      <span className="text-[11px] font-medium text-[#8E8E8E] whitespace-nowrap tabular-nums tracking-tight">
                         {msg.timestamp}
                       </span>
                     </div>
@@ -769,13 +769,13 @@ export const AiChatbot: React.FC<AiChatbotProps> = ({ onTriggerSecretCommand }) 
               {/* Typing Animation */}
               {isTyping && (
                 <div className="flex items-center gap-3 mr-auto max-w-[85%] animate-fade-in">
-                  <div className="w-7 h-7 rounded-full bg-[#10A37F] text-white flex items-center justify-center shrink-0 text-xs font-bold">
+                  <div className="w-7 h-7 rounded-full bg-[#171717] dark:bg-[#F5F5F5] text-white dark:text-[#171717] flex items-center justify-center shrink-0 text-xs font-bold">
                     m.
                   </div>
-                  <div className="bg-[#FFFFFF] dark:bg-[#444654] border border-[#EEEEEC] dark:border-[#3E3F4B] rounded-2xl rounded-tl-xs px-3.5 py-2.5 flex items-center gap-1.5 shadow-xs">
-                    <span className="w-2 h-2 rounded-full bg-[#8E8EA0] animate-bounce [animation-delay:-0.3s]" />
-                    <span className="w-2 h-2 rounded-full bg-[#8E8EA0] animate-bounce [animation-delay:-0.15s]" />
-                    <span className="w-2 h-2 rounded-full bg-[#8E8EA0] animate-bounce" />
+                  <div className="bg-[#FFFFFF] dark:bg-[#191A1D] border border-[#EEEEEC] dark:border-[#303136] rounded-2xl rounded-tl-xs px-3.5 py-2.5 flex items-center gap-1.5 shadow-xs">
+                    <span className="w-2 h-2 rounded-full bg-neutral-400 dark:bg-neutral-500 animate-bounce [animation-delay:-0.3s]" />
+                    <span className="w-2 h-2 rounded-full bg-neutral-400 dark:bg-neutral-500 animate-bounce [animation-delay:-0.15s]" />
+                    <span className="w-2 h-2 rounded-full bg-neutral-400 dark:bg-neutral-500 animate-bounce" />
                   </div>
                 </div>
               )}
@@ -790,7 +790,7 @@ export const AiChatbot: React.FC<AiChatbotProps> = ({ onTriggerSecretCommand }) 
         {/* "Ask miu. ....." with + on left, v and (|||) on right       */}
         {/* ========================================================= */}
         <div className="shrink-0 flex-shrink-0 w-full p-4 pt-1 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] z-30">
-          <div className="w-full bg-[#FFFFFF] dark:bg-[#444654] border-2 border-[#DCDAD5] dark:border-[#3E3F4B] rounded-3xl p-3 shadow-md flex flex-col justify-between min-h-[92px] transition-all focus-within:border-[#10A37F] dark:focus-within:border-[#36C9A7]">
+          <div className="w-full bg-[#FFFFFF] dark:bg-[#191A1D] border-2 border-[#171717] dark:border-[#353842] rounded-3xl p-3 shadow-md flex flex-col justify-between min-h-[92px] transition-all focus-within:border-[#A99BCB] dark:focus-within:border-[#B6A4DC]">
             {/* Top row: Textarea with "Ask miu. ....." placeholder */}
             <textarea
               ref={textareaRef}
@@ -800,7 +800,7 @@ export const AiChatbot: React.FC<AiChatbotProps> = ({ onTriggerSecretCommand }) 
               onFocus={handleInputFocus}
               placeholder="Ask miu. ....."
               rows={1}
-              className="w-full bg-transparent text-[15.5px] text-[#171717] dark:text-[#ECECF1] placeholder:text-[#8E8EA0] focus:outline-none resize-none py-1 leading-normal font-normal"
+              className="w-full bg-transparent text-[15.5px] text-[#171717] dark:text-[#F5F5F5] placeholder:text-neutral-500 dark:placeholder:text-neutral-400 focus:outline-none resize-none py-1 leading-normal font-normal"
             />
 
             {/* Bottom row: + on left, v dropdown and (|||) audio/send on right */}
@@ -814,7 +814,7 @@ export const AiChatbot: React.FC<AiChatbotProps> = ({ onTriggerSecretCommand }) 
                 }}
                 title="Add prompt / actions"
                 aria-label="Add prompt"
-                className="w-7 h-7 flex items-center justify-center text-[#171717] dark:text-[#C5C5D2] hover:text-[#36C9A7] active:scale-90 transition-all cursor-pointer"
+                className="w-7 h-7 flex items-center justify-center text-[#171717] dark:text-[#F5F5F5] hover:opacity-70 active:scale-90 transition-all cursor-pointer"
               >
                 <Plus className="w-5.5 h-5.5 stroke-[2.4]" />
               </button>
@@ -828,7 +828,7 @@ export const AiChatbot: React.FC<AiChatbotProps> = ({ onTriggerSecretCommand }) 
                     onClick={() => setShowModelDropdown(!showModelDropdown)}
                     title="Select model options"
                     aria-label="Options"
-                    className="p-1 text-[#171717] dark:text-[#C5C5D2] hover:text-[#36C9A7] active:scale-90 transition-all cursor-pointer flex items-center"
+                    className="p-1 text-[#171717] dark:text-[#F5F5F5] hover:opacity-70 active:scale-90 transition-all cursor-pointer flex items-center"
                   >
                     <ChevronDown className="w-5 h-5 stroke-[2.4]" />
                   </button>
@@ -840,7 +840,7 @@ export const AiChatbot: React.FC<AiChatbotProps> = ({ onTriggerSecretCommand }) 
                         className="fixed inset-0 z-40"
                         onClick={() => setShowModelDropdown(false)}
                       />
-                      <div className="absolute right-0 bottom-8 w-36 bg-[#FFFFFF] dark:bg-[#202123] border border-[#EEEEEC] dark:border-[#3E3F4B] rounded-xl shadow-lg py-1.5 z-50 text-xs font-medium">
+                      <div className="absolute right-0 bottom-8 w-36 bg-[#FFFFFF] dark:bg-[#1E2026] border border-[#EEEEEC] dark:border-[#303136] rounded-xl shadow-lg py-1.5 z-50 text-xs font-medium">
                         {['Miu 2.5', 'Miu Pro', 'Creative'].map((mod) => (
                           <button
                             key={mod}
@@ -849,8 +849,8 @@ export const AiChatbot: React.FC<AiChatbotProps> = ({ onTriggerSecretCommand }) 
                               setSelectedModel(mod);
                               setShowModelDropdown(false);
                             }}
-                            className={`w-full text-left px-3 py-1.5 hover:bg-neutral-100 dark:hover:bg-[#444654] transition-colors ${
-                              selectedModel === mod ? 'font-bold text-[#10A37F] dark:text-[#36C9A7]' : 'text-neutral-700 dark:text-[#C5C5D2]'
+                            className={`w-full text-left px-3 py-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors ${
+                              selectedModel === mod ? 'font-bold text-[#A99BCB] dark:text-[#B6A4DC]' : 'text-neutral-700 dark:text-neutral-300'
                             }`}
                           >
                             {mod}
@@ -867,11 +867,7 @@ export const AiChatbot: React.FC<AiChatbotProps> = ({ onTriggerSecretCommand }) 
                   onClick={() => handleSendText()}
                   aria-label={input.trim() ? 'Send message' : 'Voice input'}
                   title={input.trim() ? 'Send' : 'Voice input'}
-                  className={`w-8 h-8 rounded-full flex items-center justify-center active:scale-90 transition-all shadow-2xs cursor-pointer ${
-                    input.trim()
-                      ? 'bg-[#10A37F] hover:bg-[#36C9A7] text-white border border-[#10A37F]'
-                      : 'border border-[#DCDAD5] dark:border-[#3E3F4B] bg-[#FFFFFF] dark:bg-[#202123] text-[#171717] dark:text-[#ECECF1] hover:border-[#36C9A7]'
-                  }`}
+                  className="w-8 h-8 rounded-full border border-[#171717] dark:border-[#353842] bg-[#FFFFFF] dark:bg-[#191A1D] flex items-center justify-center text-[#171717] dark:text-[#F5F5F5] hover:opacity-80 active:scale-90 transition-all shadow-2xs cursor-pointer"
                 >
                   {input.trim() ? (
                     <ArrowUp className="w-4 h-4 stroke-[2.4]" />
@@ -897,20 +893,20 @@ export const AiChatbot: React.FC<AiChatbotProps> = ({ onTriggerSecretCommand }) 
           />
 
           {/* Drawer Panel */}
-          <div className="relative w-full max-w-[320px] bg-[#FFFFFF] dark:bg-[#202123] border-r border-[#EEEEEC] dark:border-[#3E3F4B] h-full flex flex-col justify-between z-10 shadow-2xl p-4 animate-slide-right">
+          <div className="relative w-full max-w-[320px] bg-[#FFFFFF] dark:bg-[#16171A] border-r border-[#EEEEEC] dark:border-[#2C2E35] h-full flex flex-col justify-between z-10 shadow-2xl p-4 animate-slide-right">
             {/* Drawer Header */}
             <div>
-              <div className="flex items-center justify-between pb-3 border-b border-[#EEEEEC] dark:border-[#3E3F4B] mb-3">
+              <div className="flex items-center justify-between pb-3 border-b border-[#EEEEEC] dark:border-[#2C2E35] mb-3">
                 <div className="flex items-center gap-2">
-                  <Clock className="w-4.5 h-4.5 text-[#10A37F] dark:text-[#36C9A7]" />
-                  <h2 className="text-sm font-bold text-[#171717] dark:text-[#ECECF1]">
+                  <Clock className="w-4.5 h-4.5 text-[#A99BCB] dark:text-[#B6A4DC]" />
+                  <h2 className="text-sm font-bold text-[#171717] dark:text-[#F5F5F5]">
                     Recent Chats
                   </h2>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowRecentChats(false)}
-                  className="p-1 rounded-full text-[#8E8EA0] hover:text-[#171717] dark:hover:text-[#ECECF1] transition-colors cursor-pointer"
+                  className="p-1 rounded-full text-neutral-400 hover:text-[#171717] dark:hover:text-white transition-colors cursor-pointer"
                   aria-label="Close"
                 >
                   <X className="w-5 h-5" />
@@ -921,7 +917,7 @@ export const AiChatbot: React.FC<AiChatbotProps> = ({ onTriggerSecretCommand }) 
               <button
                 type="button"
                 onClick={handleNewChat}
-                className="w-full flex items-center justify-center gap-2 py-2.5 px-3 mb-3 rounded-xl bg-[#10A37F] hover:bg-[#36C9A7] text-white text-xs font-semibold active:scale-95 transition-all shadow-xs cursor-pointer"
+                className="w-full flex items-center justify-center gap-2 py-2.5 px-3 mb-3 rounded-xl bg-[#171717] dark:bg-[#F5F5F5] text-white dark:text-[#171717] text-xs font-semibold hover:opacity-90 active:scale-95 transition-all shadow-xs cursor-pointer"
               >
                 <Plus className="w-4 h-4 stroke-[2.5]" />
                 <span>New Conversation</span>
@@ -930,7 +926,7 @@ export const AiChatbot: React.FC<AiChatbotProps> = ({ onTriggerSecretCommand }) 
               {/* List of Recent Sessions */}
               <div className="space-y-1.5 overflow-y-auto max-h-[calc(100vh-360px)] no-scrollbar">
                 {sessions.length === 0 ? (
-                  <p className="text-xs text-[#8E8EA0] text-center py-6">
+                  <p className="text-xs text-neutral-400 text-center py-6">
                     No recent conversations
                   </p>
                 ) : (
@@ -938,24 +934,24 @@ export const AiChatbot: React.FC<AiChatbotProps> = ({ onTriggerSecretCommand }) 
                     <div
                       key={session.id}
                       onClick={() => handleLoadSession(session)}
-                      className={`group flex items-center justify-between p-2.5 rounded-xl hover:bg-neutral-100 dark:hover:bg-[#343541] transition-colors cursor-pointer text-left ${
+                      className={`group flex items-center justify-between p-2.5 rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer text-left ${
                         currentSessionId === session.id
-                          ? 'bg-neutral-100 dark:bg-[#444654] border-l-2 border-[#10A37F] dark:border-[#36C9A7]'
+                          ? 'bg-neutral-100 dark:bg-neutral-800 border-l-2 border-[#A99BCB] dark:border-[#B6A4DC]'
                           : ''
                       }`}
                     >
                       <div className="min-w-0 flex-1 pr-2">
-                        <p className="text-xs font-medium text-[#171717] dark:text-[#ECECF1] truncate">
+                        <p className="text-xs font-medium text-[#171717] dark:text-[#F5F5F5] truncate">
                           {session.title}
                         </p>
-                        <p className="text-[10px] text-[#8E8EA0] mt-0.5">
+                        <p className="text-[10px] text-neutral-400 mt-0.5">
                           {session.timestamp} • {session.messages.length} messages
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={(e) => handleDeleteSession(session.id, e)}
-                        className="opacity-0 group-hover:opacity-100 p-1 text-[#8E8EA0] hover:text-[#D93A49] transition-opacity"
+                        className="opacity-0 group-hover:opacity-100 p-1 text-neutral-400 hover:text-red-400 transition-opacity"
                         title="Delete chat"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -967,9 +963,9 @@ export const AiChatbot: React.FC<AiChatbotProps> = ({ onTriggerSecretCommand }) 
             </div>
 
             {/* Drawer Footer Actions */}
-            <div className="pt-3 border-t border-[#EEEEEC] dark:border-[#3E3F4B] space-y-2">
+            <div className="pt-3 border-t border-[#EEEEEC] dark:border-[#2C2E35] space-y-2">
               {user && (
-                <div className="flex items-center justify-between gap-2 p-2 rounded-xl bg-neutral-100/80 dark:bg-[#343541] border border-[#EEEEEC] dark:border-[#3E3F4B]">
+                <div className="flex items-center justify-between gap-2 p-2 rounded-xl bg-neutral-100/80 dark:bg-neutral-800/60 border border-[#EEEEEC] dark:border-[#2C2E35]">
                   <button
                     type="button"
                     onClick={() => {
@@ -979,7 +975,7 @@ export const AiChatbot: React.FC<AiChatbotProps> = ({ onTriggerSecretCommand }) 
                     className="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer hover:opacity-85 transition-opacity"
                     title="View profile & account settings"
                   >
-                    <div className="w-8 h-8 rounded-full overflow-hidden bg-[#10A37F]/20 text-[#ECECF1] flex items-center justify-center shrink-0 text-xs font-bold">
+                    <div className="w-8 h-8 rounded-full overflow-hidden bg-[#A99BCB]/20 dark:bg-[#B6A4DC]/20 text-[#171717] dark:text-[#F5F5F5] flex items-center justify-center shrink-0 text-xs font-bold">
                       {user.avatar_url ? (
                         <img
                           src={user.avatar_url}
@@ -987,14 +983,14 @@ export const AiChatbot: React.FC<AiChatbotProps> = ({ onTriggerSecretCommand }) 
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <UserIcon className="w-4 h-4 text-[#10A37F] dark:text-[#36C9A7]" />
+                        <UserIcon className="w-4 h-4 text-[#A99BCB] dark:text-[#B6A4DC]" />
                       )}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold text-[#171717] dark:text-[#ECECF1] truncate">
+                      <p className="text-xs font-semibold text-[#171717] dark:text-[#F5F5F5] truncate">
                         {user.display_name || user.username}
                       </p>
-                      <p className="text-[10px] text-[#8E8EA0] truncate">
+                      <p className="text-[10px] text-neutral-500 dark:text-neutral-400 truncate">
                         @{user.username}{isKnownBrowser ? ' • Trusted browser' : ''}
                       </p>
                     </div>
@@ -1007,7 +1003,7 @@ export const AiChatbot: React.FC<AiChatbotProps> = ({ onTriggerSecretCommand }) 
                       await logout();
                       navigate('/login', { replace: true });
                     }}
-                    className="p-2 rounded-lg text-[#8E8EA0] hover:text-[#D93A49] hover:bg-[#D93A49]/10 transition-colors cursor-pointer shrink-0"
+                    className="p-2 rounded-lg text-neutral-500 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer shrink-0"
                     title="Log out"
                     aria-label="Log out"
                   >
@@ -1019,16 +1015,16 @@ export const AiChatbot: React.FC<AiChatbotProps> = ({ onTriggerSecretCommand }) 
               <button
                 type="button"
                 onClick={() => setThemeMode(isDark ? 'light' : 'dark')}
-                className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-neutral-600 dark:text-[#C5C5D2] hover:bg-neutral-100 dark:hover:bg-[#343541] transition-colors cursor-pointer"
+                className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
               >
                 <span>Theme: {isDark ? 'Dark Mode' : 'Light Mode'}</span>
-                {isDark ? <Moon className="w-4 h-4 text-[#36C9A7]" /> : <Sun className="w-4 h-4 text-[#EBA13A]" />}
+                {isDark ? <Moon className="w-4 h-4 text-purple-400" /> : <Sun className="w-4 h-4 text-amber-400" />}
               </button>
 
               <button
                 type="button"
                 onClick={handleClearAllSessions}
-                className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-[#D93A49] hover:bg-[#D93A49]/10 transition-colors cursor-pointer"
+                className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Clear All Chats</span>

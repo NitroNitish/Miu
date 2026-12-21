@@ -4,66 +4,36 @@
 
 @layer base {
   :root {
-    --info: #3A8BCD;
-    --error: #D93A49;
-    --accent: #36C9A7;
-    --border: #3E3F4B;
-    --primary: #10A37F;
-    --success: #21A366;
-    --surface: #444654;
-    --warning: #EBA13A;
-    --secondary: #202123;
-    --text-muted: #8E8EA0;
-    --background: #343541;
-    --text-primary: #ECECF1;
-    --text-secondary: #C5C5D2;
-
-    --bg-app: var(--background);
-    --surface-1: var(--surface);
-    --surface-2: var(--secondary);
-    --text-1: var(--text-primary);
-    --text-2: var(--text-secondary);
-    --border-subtle: var(--border);
-    --accent-hover: #36C9A7;
-    --incoming-bubble: var(--surface);
-    --incoming-text: var(--text-primary);
-    --outgoing-bubble: var(--primary);
-    --outgoing-text: #FFFFFF;
-    --online-indicator: var(--success);
-    color-scheme: dark;
-  }
-
-  .light {
     --bg-app: #FAF9F7;
     --surface-1: #FFFFFF;
     --surface-2: #F3F2F0;
     --text-1: #171717;
-    --text-2: #525360;
-    --border-subtle: #E2E3E8;
-    --accent: #10A37F;
-    --accent-hover: #36C9A7;
+    --text-2: #777777;
+    --border-subtle: #EEEEEC;
+    --accent: #A99BCB;
+    --accent-hover: #9b8cc0;
     --incoming-bubble: #F0EFED;
     --incoming-text: #171717;
-    --outgoing-bubble: #10A37F;
+    --outgoing-bubble: #202124;
     --outgoing-text: #FFFFFF;
-    --online-indicator: #21A366;
+    --online-indicator: #35B779;
     color-scheme: light;
   }
 
   .dark {
-    --bg-app: var(--background);
-    --surface-1: var(--surface);
-    --surface-2: var(--secondary);
-    --text-1: var(--text-primary);
-    --text-2: var(--text-secondary);
-    --border-subtle: var(--border);
-    --accent: #36C9A7;
-    --accent-hover: #36C9A7;
-    --incoming-bubble: var(--surface);
-    --incoming-text: var(--text-primary);
-    --outgoing-bubble: var(--primary);
-    --outgoing-text: #FFFFFF;
-    --online-indicator: var(--success);
+    --bg-app: #111214;
+    --surface-1: #191A1D;
+    --surface-2: #232428;
+    --text-1: #F5F5F5;
+    --text-2: #999999;
+    --border-subtle: #303136;
+    --accent: #B6A4DC;
+    --accent-hover: #c4b5e6;
+    --incoming-bubble: #26272B;
+    --incoming-text: #F5F5F5;
+    --outgoing-bubble: #B6A4DC;
+    --outgoing-text: #111214;
+    --online-indicator: #35B779;
     color-scheme: dark;
   }
 

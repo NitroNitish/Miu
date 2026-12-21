@@ -371,15 +371,15 @@ export const EmojiLibraryModal: React.FC<EmojiLibraryModalProps> = ({
 
       {/* Modal / Bottom Sheet Card */}
       <div
-        className="relative z-10 w-full max-w-[440px] max-h-[82vh] h-[520px] bg-[#343541] border border-[#3E3F4B] rounded-t-[28px] sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-slide-up"
+        className="relative z-10 w-full max-w-[440px] max-h-[82vh] h-[520px] bg-[#191A1D] border border-[#303136] rounded-t-[28px] sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-slide-up"
         onClick={(e) => e.stopPropagation()}
         onTouchStart={(e) => e.stopPropagation()}
       >
         {/* Top Header */}
-        <div className="px-4 pt-3.5 pb-2 border-b border-[#3E3F4B] bg-[#202123] flex items-center justify-between">
+        <div className="px-4 pt-3.5 pb-2 border-b border-[#28292E] flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#36C9A7] shadow-[0_0_8px_rgba(54,201,167,0.8)]" />
-            <h3 className="text-sm font-bold text-[#ECECF1] tracking-tight">
+            <span className="w-2 h-2 rounded-full bg-[#B6A4DC] shadow-[0_0_8px_rgba(182,164,220,0.8)]" />
+            <h3 className="text-sm font-bold text-[#F5F5F5] tracking-tight">
               React to Message
             </h3>
           </div>
@@ -387,7 +387,7 @@ export const EmojiLibraryModal: React.FC<EmojiLibraryModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-full text-[#8E8EA0] hover:text-[#ECECF1] hover:bg-[#343541] transition-colors cursor-pointer"
+            className="p-1.5 rounded-full text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors cursor-pointer"
             aria-label="Close"
           >
             <X className="w-4 h-4" />
@@ -396,28 +396,28 @@ export const EmojiLibraryModal: React.FC<EmojiLibraryModalProps> = ({
 
         {/* Message preview snippet if available */}
         {messagePreview && (
-          <div className="px-4 py-1.5 bg-[#202123]/80 border-b border-[#3E3F4B] text-[11px] text-[#8E8EA0] truncate italic">
+          <div className="px-4 py-1.5 bg-[#141517] border-b border-[#24252A] text-[11px] text-[#8C867E] truncate italic">
             "{messagePreview}"
           </div>
         )}
 
         {/* Search Bar */}
-        <div className="p-3 border-b border-[#3E3F4B]">
-          <div className="relative flex items-center bg-[#444654] rounded-xl px-3 py-2 border border-[#3E3F4B] focus-within:border-[#36C9A7] transition-colors">
-            <Search className="w-4 h-4 text-[#8E8EA0] shrink-0 mr-2" />
+        <div className="p-3 border-b border-[#28292E]">
+          <div className="relative flex items-center bg-[#232428] rounded-xl px-3 py-2 border border-transparent focus-within:border-[#B6A4DC]/60 transition-colors">
+            <Search className="w-4 h-4 text-neutral-400 shrink-0 mr-2" />
             <input
               ref={searchInputRef}
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search all emojis..."
-              className="flex-1 bg-transparent text-xs text-[#ECECF1] placeholder-[#8E8EA0] outline-none"
+              className="flex-1 bg-transparent text-xs text-[#F5F5F5] placeholder-neutral-500 outline-none"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="p-0.5 rounded-full text-[#8E8EA0] hover:text-[#ECECF1] cursor-pointer"
+                className="p-0.5 rounded-full text-neutral-400 hover:text-white cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -427,7 +427,7 @@ export const EmojiLibraryModal: React.FC<EmojiLibraryModalProps> = ({
 
         {/* Category Navigation Pills (when not searching) */}
         {!searchQuery && (
-          <div className="flex items-center gap-1.5 px-3 py-2 border-b border-[#3E3F4B] overflow-x-auto no-scrollbar">
+          <div className="flex items-center gap-1.5 px-3 py-2 border-b border-[#24252A] overflow-x-auto no-scrollbar">
             {recentEmojis.length > 0 && (
               <button
                 type="button"
@@ -437,8 +437,8 @@ export const EmojiLibraryModal: React.FC<EmojiLibraryModalProps> = ({
                 }}
                 className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-all cursor-pointer ${
                   activeCategory === 'recent'
-                    ? 'bg-[#10A37F]/20 text-[#36C9A7]'
-                    : 'text-[#8E8EA0] hover:text-[#ECECF1] hover:bg-[#444654]'
+                    ? 'bg-[#B6A4DC]/20 text-[#B6A4DC]'
+                    : 'text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/50'
                 }`}
               >
                 <Sparkles className="w-3.5 h-3.5" />
@@ -458,8 +458,8 @@ export const EmojiLibraryModal: React.FC<EmojiLibraryModalProps> = ({
                   }}
                   className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-all cursor-pointer ${
                     activeCategory === cat.id
-                      ? 'bg-[#10A37F]/20 text-[#36C9A7]'
-                      : 'text-[#8E8EA0] hover:text-[#ECECF1] hover:bg-[#444654]'
+                      ? 'bg-[#B6A4DC]/20 text-[#B6A4DC]'
+                      : 'text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/50'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -505,8 +505,8 @@ export const EmojiLibraryModal: React.FC<EmojiLibraryModalProps> = ({
               {recentEmojis.length > 0 && (
                 <div id="cat-recent">
                   <div className="flex items-center gap-1.5 mb-2">
-                    <Sparkles className="w-3 h-3 text-[#36C9A7]" />
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8E8EA0]">
+                    <Sparkles className="w-3 h-3 text-[#B6A4DC]" />
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
                       Frequently Used
                     </span>
                   </div>
@@ -529,8 +529,8 @@ export const EmojiLibraryModal: React.FC<EmojiLibraryModalProps> = ({
               {EMOJI_CATEGORIES.map((cat) => (
                 <div key={cat.id} id={`cat-${cat.id}`} className="pt-1">
                   <div className="flex items-center gap-1.5 mb-2">
-                    <cat.icon className="w-3 h-3 text-[#36C9A7]" />
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8E8EA0]">
+                    <cat.icon className="w-3 h-3 text-[#B6A4DC]" />
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
                       {cat.name}
                     </span>
                   </div>

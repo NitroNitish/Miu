@@ -36,11 +36,11 @@ export const ViewOnceModal: React.FC = () => {
     <div className="fixed inset-0 z-50 flex flex-col items-center justify-between bg-black text-white animate-fade-in p-4 select-none">
       {/* Top Bar */}
       <div className="w-full flex items-center justify-between z-10 pt-2 safe-pt">
-        <div className="flex items-center gap-2 bg-[#202123]/90 px-3 py-1.5 rounded-full border border-[#3E3F4B]">
+        <div className="flex items-center gap-2 bg-neutral-900/80 px-3 py-1.5 rounded-full border border-neutral-800">
           {isReplay ? (
-            <RotateCcw className="w-4 h-4 text-[#3A8BCD]" />
+            <RotateCcw className="w-4 h-4 text-[#3797F0]" />
           ) : (
-            <EyeOff className="w-4 h-4 text-[#36C9A7]" />
+            <EyeOff className="w-4 h-4 text-[#A99BCB]" />
           )}
           <span className="text-xs font-medium">
             {isReplay
@@ -71,8 +71,8 @@ export const ViewOnceModal: React.FC = () => {
 
       {/* Bottom Warning Badge */}
       <div className="w-full pb-4 safe-pb flex justify-center">
-        <div className="flex items-center gap-2 bg-[#202123]/90 text-[#C5C5D2] text-xs px-4 py-2 rounded-full border border-[#3E3F4B]">
-          <ShieldAlert className="w-4 h-4 text-[#EBA13A]" />
+        <div className="flex items-center gap-2 bg-neutral-900/90 text-neutral-400 text-xs px-4 py-2 rounded-full border border-neutral-800">
+          <ShieldAlert className="w-4 h-4 text-amber-400" />
           <span>
             {isFinalView
               ? 'This media will expire as soon as you close this viewer.'
