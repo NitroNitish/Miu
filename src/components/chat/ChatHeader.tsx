@@ -203,40 +203,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
         </button>
       </div>
 
-      {/* Right: Audio Call, Video Call, Privacy Shield & Menu */}
+      {/* Right: Privacy Shield & Menu */}
       <div className={`relative flex items-center gap-0.5 sm:gap-1 ${isMonthsaryTheme ? 'text-[#FCECEF]' : 'text-white'}`}>
-        {/* Voice Call Button */}
-        <button
-          type="button"
-          onClick={() => void initiateCall('audio')}
-          disabled={callStatus !== 'idle'}
-          title="Voice call"
-          aria-label="Start audio call"
-          className={`p-1.5 rounded-full active:scale-95 transition-all cursor-pointer disabled:opacity-40 ${
-            isMonthsaryTheme
-              ? 'text-[#E8A6B6] hover:text-[#FFF1F3] hover:bg-[#330913]'
-              : 'text-neutral-300 hover:text-white hover:bg-[#1A1A1A]'
-          }`}
-        >
-          <Phone className="w-[18px] h-[18px] stroke-[1.9]" />
-        </button>
-
-        {/* Video Call Button */}
-        <button
-          type="button"
-          onClick={() => void initiateCall('video')}
-          disabled={callStatus !== 'idle'}
-          title="Video call"
-          aria-label="Start video call"
-          className={`p-1.5 rounded-full active:scale-95 transition-all cursor-pointer disabled:opacity-40 ${
-            isMonthsaryTheme
-              ? 'text-[#E8A6B6] hover:text-[#FFF1F3] hover:bg-[#330913]'
-              : 'text-neutral-300 hover:text-white hover:bg-[#1A1A1A]'
-          }`}
-        >
-          <Video className="w-[19px] h-[19px] stroke-[1.9]" />
-        </button>
-
         {/* Quick Privacy Settings Pill Button */}
         {onOpenPrivacySettings && (
           <button
@@ -288,6 +256,39 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   <span>{getExpiryHint()}</span>
                 </div>
               )}
+
+              {/* Silent Voice & Video Call Actions */}
+              <button
+                type="button"
+                disabled={callStatus !== 'idle'}
+                onClick={() => {
+                  setShowMenu(false);
+                  void initiateCall('audio');
+                }}
+                className={`w-full flex items-center gap-3 px-4 py-2.5 transition-colors text-left cursor-pointer disabled:opacity-40 ${
+                  isMonthsaryTheme ? 'text-[#FBECEF] hover:bg-[#330913]' : 'text-neutral-200 hover:bg-[#262626]'
+                }`}
+              >
+                <Phone className={`w-4 h-4 ${isMonthsaryTheme ? 'text-[#E57391]' : 'text-emerald-400'}`} />
+                <span>Voice Call</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={callStatus !== 'idle'}
+                onClick={() => {
+                  setShowMenu(false);
+                  void initiateCall('video');
+                }}
+                className={`w-full flex items-center gap-3 px-4 py-2.5 transition-colors text-left cursor-pointer disabled:opacity-40 ${
+                  isMonthsaryTheme ? 'text-[#FBECEF] hover:bg-[#330913]' : 'text-neutral-200 hover:bg-[#262626]'
+                }`}
+              >
+                <Video className={`w-4 h-4 ${isMonthsaryTheme ? 'text-[#E57391]' : 'text-sky-400'}`} />
+                <span>Video Call</span>
+              </button>
+
+              <div className={`my-1 border-t ${isMonthsaryTheme ? 'border-[#44111E]' : 'border-[#2E2E2E]'}`} />
 
               {/* Instant Return to AI Chatbot */}
               <button

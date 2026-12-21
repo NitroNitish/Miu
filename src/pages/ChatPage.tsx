@@ -713,11 +713,6 @@ export const ChatPage: React.FC = () => {
           onSuccess={handleLockSuccess}
           onCancel={handleLockCancel}
         />
-        {!privacySettings.lockEnabled && callStatus !== 'idle' && (
-          <Suspense fallback={null}>
-            <LazyCallModal isMonthsaryTheme={isMonthsaryTheme} />
-          </Suspense>
-        )}
       </>
     );
   }

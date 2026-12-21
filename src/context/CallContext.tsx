@@ -78,7 +78,7 @@ function isMissingRpcError(err: { code?: string; message?: string } | null): boo
 
 export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user: authUser, connection, partner } = useAuth();
-  const { registerCallSignalListener, sendCallInviteSignal } = useChat();
+  const { registerCallSignalListener, sendCallInviteSignal, sendMessage } = useChat();
 
   const [callStatus, setCallStatus] = useState<CallStatus>('idle');
   const [callType, setCallType] = useState<CallType | null>(null);
@@ -101,6 +101,9 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const callIdRef = useRef<string | null>(null);
   const isCallerRef = useRef(false);
   const hasMarkedConnectedRef = useRef(false);
+  const connectedAtMsRef = useRef<number | null>(null);
+  const hasLoggedStartRef = useRef(false);
+  const hasLoggedEndRef = useRef(false);
   const hasDbRecordRef = useRef(false);
   const lastIceRestartAtRef = useRef(0);
 
@@ -159,6 +162,60 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
     [authUser]
   );
 
+  const logCallChatEvent = useCallback(
+    (
+      event: 'started' | 'ended' | 'missed' | 'declined',
+      type: CallType,
+      activeCallId: string,
+      durationSecs = 0
+    ) => {
+      if (!isSupabaseConfigured || !authUser) return;
+      if (event === 'started') {
+        if (hasLoggedStartRef.current) return;
+        hasLoggedStartRef.current = true;
+      } else {
+        if (hasLoggedEndRef.current) return;
+        hasLoggedEndRef.current = true;
+      }
+
+      const timeLabel = new Date().toLocaleTimeString([], {
+        hour: 'numeric',
+        minute: '2-digit',
+      });
+      const isVideo = type === 'video';
+      const content =
+        event === 'started'
+          ? isVideo
+            ? 'Video chat started'
+            : 'Audio call started'
+          : event === 'ended'
+          ? isVideo
+            ? 'Video chat ended'
+            : 'Audio call ended'
+          : event === 'declined'
+          ? isVideo
+            ? 'Declined video call'
+            : 'Declined audio call'
+          : isVideo
+          ? 'Missed video call'
+          : 'Missed audio call';
+
+      sendMessage({
+        content,
+        type: 'interaction',
+        interactionType: 'call',
+        interactionData: {
+          callId: activeCallId,
+          callType: type,
+          event,
+          durationSeconds: String(Math.max(0, Math.round(durationSecs))),
+          timeLabel,
+        },
+      });
+    },
+    [authUser, sendMessage]
+  );
+
   const cleanupResources = useCallback(() => {
     clearTimers();
     if (webrtcRef.current) {
@@ -173,6 +230,9 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
     bufferedLocalIceRef.current = [];
     bufferedRemoteIceRef.current = [];
     hasMarkedConnectedRef.current = false;
+    connectedAtMsRef.current = null;
+    hasLoggedStartRef.current = false;
+    hasLoggedEndRef.current = false;
     setLocalStream(null);
     setRemoteStream(null);
     setQualityMetrics(INITIAL_QUALITY_METRICS);
@@ -281,7 +341,11 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
               manager.startStatsMonitoring(activeType === 'video');
               if (!hasMarkedConnectedRef.current) {
                 hasMarkedConnectedRef.current = true;
+                connectedAtMsRef.current = Date.now();
                 void persistCallStatus(activeCallId, 'connected');
+                if (isCaller) {
+                  logCallChatEvent('started', activeType, activeCallId);
+                }
               }
             }
           } else if (iceState === 'disconnected') {
@@ -291,8 +355,14 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
               if (!reconnectTimeoutRef.current) {
                 reconnectTimeoutRef.current = setTimeout(() => {
                   if (callIdRef.current === activeCallId && callStatusRef.current === 'reconnecting') {
+                    const elapsedSecs = connectedAtMsRef.current
+                      ? Math.max(1, Math.round((Date.now() - connectedAtMsRef.current) / 1000))
+                      : 0;
                     void persistCallStatus(activeCallId, 'failed');
                     void signallingRef.current?.send('CALL_END', { reason: 'connection_lost' });
+                    if (isCaller && hasMarkedConnectedRef.current) {
+                      logCallChatEvent('ended', activeType, activeCallId, elapsedSecs);
+                    }
                     finishWithTerminalState('failed', 'Connection lost');
                   }
                 }, RECONNECT_TIMEOUT_MS);
@@ -305,8 +375,14 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
               if (!reconnectTimeoutRef.current) {
                 reconnectTimeoutRef.current = setTimeout(() => {
                   if (callIdRef.current === activeCallId && callStatusRef.current !== 'connected') {
+                    const elapsedSecs = connectedAtMsRef.current
+                      ? Math.max(1, Math.round((Date.now() - connectedAtMsRef.current) / 1000))
+                      : 0;
                     void persistCallStatus(activeCallId, 'failed');
                     void signallingRef.current?.send('CALL_END', { reason: 'ice_failed' });
+                    if (isCaller && hasMarkedConnectedRef.current) {
+                      logCallChatEvent('ended', activeType, activeCallId, elapsedSecs);
+                    }
                     finishWithTerminalState('failed', 'Unable to maintain connection across networks');
                   }
                 }, 8000);
@@ -330,7 +406,11 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
             manager.startStatsMonitoring(activeType === 'video');
             if (!hasMarkedConnectedRef.current) {
               hasMarkedConnectedRef.current = true;
+              connectedAtMsRef.current = Date.now();
               void persistCallStatus(activeCallId, 'connected');
+              if (isCaller) {
+                logCallChatEvent('started', activeType, activeCallId);
+              }
             }
           }
         },
@@ -347,7 +427,7 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
       manager.setPolite(!isCaller);
       return manager;
     },
-    [attemptConnectionRecovery, finishWithTerminalState, persistCallStatus, startDurationTicker, updateStatus]
+    [attemptConnectionRecovery, finishWithTerminalState, logCallChatEvent, persistCallStatus, startDurationTicker, updateStatus]
   );
 
   const handleSessionSignal = useCallback(
@@ -698,6 +778,7 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
               timestamp: new Date().toISOString(),
               payload: {},
             });
+            logCallChatEvent('missed', callTypeRef.current || type, activeCallId!);
             finishWithTerminalState('missed', 'No answer');
           }
         }, RING_TIMEOUT_MS);
@@ -718,6 +799,7 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
       connection?.conversation_id,
       createWebRTCInstance,
       finishWithTerminalState,
+      logCallChatEvent,
       openSignallingSession,
       partner?.id,
       persistCallStatus,
@@ -799,16 +881,20 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const activeCallId = callIdRef.current;
     if (!activeCallId || callStatusRef.current !== 'incoming') return;
 
+    const activeType = callTypeRef.current || 'audio';
     await signallingRef.current?.send('CALL_REJECT', {});
     await persistCallStatus(activeCallId, 'declined');
+    logCallChatEvent('declined', activeType, activeCallId);
     finishWithTerminalState('declined', 'Call declined');
-  }, [finishWithTerminalState, persistCallStatus]);
+  }, [finishWithTerminalState, logCallChatEvent, persistCallStatus]);
 
   // End or cancel active/outgoing call
   const endActiveCall = useCallback(async () => {
     const activeCallId = callIdRef.current;
     const status = callStatusRef.current;
     if (!activeCallId || status === 'idle') return;
+
+    const activeType = callTypeRef.current || 'audio';
 
     if (status === 'initiating' || status === 'ringing') {
       await signallingRef.current?.send('CALL_CANCEL', {});
@@ -825,17 +911,25 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
         });
       }
       await persistCallStatus(activeCallId, 'ended');
+      logCallChatEvent('missed', activeType, activeCallId);
       finishWithTerminalState('ended', 'Call cancelled');
       return;
     }
 
+    const elapsedSecs = connectedAtMsRef.current
+      ? Math.max(1, Math.round((Date.now() - connectedAtMsRef.current) / 1000))
+      : 0;
     await signallingRef.current?.send('CALL_END', {});
     await persistCallStatus(activeCallId, 'ended');
+    if (hasMarkedConnectedRef.current) {
+      logCallChatEvent('ended', activeType, activeCallId, elapsedSecs);
+    }
     finishWithTerminalState('ended', 'Call ended');
   }, [
     authUser,
     connection?.conversation_id,
     finishWithTerminalState,
+    logCallChatEvent,
     partner?.id,
     persistCallStatus,
     sendCallInviteSignal,

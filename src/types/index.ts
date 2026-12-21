@@ -36,7 +36,7 @@ export interface Message {
   viewCount?: number; // number of times viewed by recipient
   isDeletedForEveryone?: boolean;
   isEdited?: boolean;
-  interactionType?: 'nudge' | 'pulse' | 'music' | 'weather' | 'ai';
+  interactionType?: 'nudge' | 'pulse' | 'music' | 'weather' | 'ai' | 'call';
   interactionData?: Record<string, string>;
 }
 

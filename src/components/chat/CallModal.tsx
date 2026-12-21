@@ -174,9 +174,9 @@ export const CallModal: React.FC<CallModalProps> = ({ isMonthsaryTheme = false }
       case 'initiating':
         return 'Starting call...';
       case 'ringing':
-        return 'Ringing...';
+        return 'Waiting silently...';
       case 'incoming':
-        return isVideoCall ? 'Incoming video call' : 'Incoming audio call';
+        return isVideoCall ? 'Silent video call invite' : 'Silent audio call invite';
       case 'accepting':
         return 'Accepting...';
       case 'connecting':

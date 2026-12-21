@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { Reply, Trash2, Copy, Smile, Eye, EyeOff, Sparkles, Ban, Edit3, Plus, RotateCcw, Play } from 'lucide-react';
+import { Reply, Trash2, Copy, Smile, Eye, EyeOff, Sparkles, Ban, Edit3, Plus, RotateCcw, Play, Phone, PhoneOff, Video } from 'lucide-react';
 import { Message } from '../../types';
 import { VoiceMessage } from './VoiceMessage';
 import { EmojiLibraryModal } from './EmojiLibraryModal';
@@ -421,11 +421,15 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
         <div
           className={`relative transition-all shadow-xs max-w-full w-fit min-w-0 flex flex-col overflow-hidden break-words ${getRadiusClasses()} ${
             isMonthsaryTheme
-              ? isOutgoing
+              ? message.interactionType === 'call'
+                ? 'bg-[#2B0912]/95 border border-[#6C1D31] text-[#FCECEF] shadow-[0_3px_12px_rgba(0,0,0,0.35)]'
+                : isOutgoing
                 ? 'bg-gradient-to-br from-[#6E1327] to-[#520B1B] border border-[#8E263D]/55 text-[#FFF3F5] shadow-[0_3px_14px_rgba(0,0,0,0.4)]'
                 : message.interactionType === 'ai'
                 ? 'bg-[#260710]/95 border border-[#7D293E]/55 text-[#FCECEF] shadow-[0_4px_20px_rgba(0,0,0,0.45)]'
                 : 'bg-[#2B0912]/92 backdrop-blur-xs border border-[#521625] text-[#FCECEF] shadow-[0_3px_12px_rgba(0,0,0,0.35)]'
+              : message.interactionType === 'call'
+              ? 'bg-[#1D1D22] border border-white/10 text-white shadow-[0_3px_12px_rgba(0,0,0,0.35)]'
               : isOutgoing
               ? `${getOutgoingGradient()} text-white`
               : message.interactionType === 'ai'
@@ -532,8 +536,67 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
               </div>
             </div>
           )}
+          {/* INSTAGRAM-STYLE CALL HISTORY CARD */}
+          {message.type === 'interaction' && message.interactionType === 'call' && (() => {
+            const event = message.interactionData?.event || 'ended';
+            const isVideoCall = message.interactionData?.callType === 'video';
+            const durationSec = Number(message.interactionData?.durationSeconds || 0);
+            const timeLabel = message.interactionData?.timeLabel || message.timestamp;
+            const isMissedOrDeclined = event === 'missed' || event === 'declined';
+
+            const formatCallDur = (sec: number) => {
+              if (!sec || sec <= 0) return '';
+              const hrs = Math.floor(sec / 3600);
+              const mins = Math.floor((sec % 3600) / 60);
+              const remSecs = sec % 60;
+              if (hrs > 0) return `${hrs}h ${mins}m`;
+              if (mins > 0) return `${mins}m ${remSecs}s`;
+              return `${remSecs}s`;
+            };
+
+            const durationText = formatCallDur(durationSec);
+
+            return (
+              <div className="flex items-center gap-3 py-0.5 pr-1 select-none min-w-[175px]">
+                <div
+                  className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
+                    isMissedOrDeclined
+                      ? 'bg-red-500/15 text-red-400'
+                      : isMonthsaryTheme
+                      ? 'bg-[#8E263D]/35 text-[#F7C6D2]'
+                      : event === 'started'
+                      ? 'bg-emerald-500/15 text-emerald-400'
+                      : 'bg-white/10 text-neutral-200'
+                  }`}
+                >
+                  {isMissedOrDeclined ? (
+                    <PhoneOff className="w-4 h-4" />
+                  ) : isVideoCall ? (
+                    <Video className="w-4 h-4" />
+                  ) : (
+                    <Phone className="w-4 h-4" />
+                  )}
+                </div>
+                <div className="flex flex-col min-w-0">
+                  <span className="text-[13.5px] font-semibold leading-tight tracking-[-0.1px]">
+                    {message.content}
+                  </span>
+                  <span
+                    className={`text-[11.5px] mt-0.5 leading-tight ${
+                      isMonthsaryTheme ? 'text-[#D497A6]' : 'text-neutral-400'
+                    }`}
+                  >
+                    {timeLabel}
+                    {durationText ? ` • ${durationText}` : ''}
+                  </span>
+                </div>
+              </div>
+            );
+          })()}
+
           {/* TEXT OR INTERACTION/AI MESSAGE */}
-          {(message.type === 'text' || message.type === 'interaction') && (
+          {(message.type === 'text' ||
+            (message.type === 'interaction' && message.interactionType !== 'call')) && (
             <div className="text-[15px] leading-[1.4] select-text whitespace-pre-wrap break-words font-normal tracking-[-0.1px] min-w-0 max-w-full">
               <span>{message.content}</span>
               {message.isEdited && (
