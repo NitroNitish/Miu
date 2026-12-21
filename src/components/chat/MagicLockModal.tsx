@@ -62,12 +62,12 @@ export const MagicLockModal: React.FC<MagicLockModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 select-none animate-fade-in">
-      <div className="relative w-full max-w-[340px] bg-[#16171A] border border-[#2B2D33] rounded-3xl p-6 shadow-2xl text-white flex flex-col items-center">
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#202123]/80 backdrop-blur-md p-4 select-none animate-fade-in">
+      <div className="relative w-full max-w-[340px] bg-[#343541] border border-[#3E3F4B] rounded-3xl p-6 shadow-2xl text-[#ECECF1] flex flex-col items-center">
         {/* Discreet exit / cancel */}
         <button
           onClick={onCancel}
-          className="absolute top-4 right-4 text-neutral-400 hover:text-white p-1 rounded-full transition-colors cursor-pointer"
+          className="absolute top-4 right-4 text-[#8E8EA0] hover:text-[#ECECF1] p-1 rounded-full transition-colors cursor-pointer"
           title="Cancel"
           aria-label="Cancel"
         >
@@ -75,14 +75,14 @@ export const MagicLockModal: React.FC<MagicLockModalProps> = ({
         </button>
 
         {/* Lock Icon */}
-        <div className="w-13 h-13 rounded-2xl bg-[#A99BCB]/15 text-[#B6A4DC] flex items-center justify-center mb-3">
+        <div className="w-13 h-13 rounded-2xl bg-[#10A37F]/15 text-[#36C9A7] flex items-center justify-center mb-3">
           <Shield className="w-6 h-6 stroke-[2]" />
         </div>
 
-        <h3 className="text-lg font-semibold tracking-tight text-white mb-1">
+        <h3 className="text-lg font-semibold tracking-tight text-[#ECECF1] mb-1">
           Verification Required
         </h3>
-        <p className="text-xs text-neutral-400 text-center mb-6">
+        <p className="text-xs text-[#C5C5D2] text-center mb-6">
           Enter your security PIN to access this layer
         </p>
 
@@ -94,16 +94,16 @@ export const MagicLockModal: React.FC<MagicLockModalProps> = ({
               className={`w-3.5 h-3.5 rounded-full transition-all duration-200 ${
                 pin.length > idx
                   ? error
-                    ? 'bg-rose-500 scale-110'
-                    : 'bg-[#B6A4DC] scale-110'
-                  : 'bg-neutral-700'
+                    ? 'bg-[#D93A49] scale-110'
+                    : 'bg-[#36C9A7] scale-110'
+                  : 'bg-[#444654]'
               }`}
             />
           ))}
         </div>
 
         {error && (
-          <p className="text-xs text-rose-400 font-medium mb-3 animate-shake">
+          <p className="text-xs text-[#D93A49] font-medium mb-3 animate-shake">
             Incorrect PIN. Try again.
           </p>
         )}
@@ -115,7 +115,7 @@ export const MagicLockModal: React.FC<MagicLockModalProps> = ({
               key={digit}
               type="button"
               onClick={() => handleNumClick(digit)}
-              className="h-13 rounded-2xl bg-[#22242B] hover:bg-[#2C2F38] active:scale-95 text-xl font-semibold text-white transition-all cursor-pointer flex items-center justify-center"
+              className="h-13 rounded-2xl bg-[#444654] hover:bg-[#3E3F4B] active:scale-95 text-xl font-semibold text-[#ECECF1] transition-all cursor-pointer flex items-center justify-center"
             >
               {digit}
             </button>
@@ -126,7 +126,7 @@ export const MagicLockModal: React.FC<MagicLockModalProps> = ({
             <button
               type="button"
               onClick={handleBiometrics}
-              className="h-13 rounded-2xl bg-[#22242B] hover:bg-[#2C2F38] active:scale-95 text-[#B6A4DC] transition-all cursor-pointer flex items-center justify-center"
+              className="h-13 rounded-2xl bg-[#444654] hover:bg-[#3E3F4B] active:scale-95 text-[#36C9A7] transition-all cursor-pointer flex items-center justify-center"
               title="Authenticate with biometrics"
             >
               <Fingerprint className="w-6 h-6" />
@@ -139,7 +139,7 @@ export const MagicLockModal: React.FC<MagicLockModalProps> = ({
           <button
             type="button"
             onClick={() => handleNumClick('0')}
-            className="h-13 rounded-2xl bg-[#22242B] hover:bg-[#2C2F38] active:scale-95 text-xl font-semibold text-white transition-all cursor-pointer flex items-center justify-center"
+            className="h-13 rounded-2xl bg-[#444654] hover:bg-[#3E3F4B] active:scale-95 text-xl font-semibold text-[#ECECF1] transition-all cursor-pointer flex items-center justify-center"
           >
             0
           </button>
@@ -148,7 +148,7 @@ export const MagicLockModal: React.FC<MagicLockModalProps> = ({
           <button
             type="button"
             onClick={handleDelete}
-            className="h-13 rounded-2xl bg-[#22242B] hover:bg-[#2C2F38] active:scale-95 text-sm font-medium text-neutral-300 transition-all cursor-pointer flex items-center justify-center"
+            className="h-13 rounded-2xl bg-[#444654] hover:bg-[#3E3F4B] active:scale-95 text-sm font-medium text-[#C5C5D2] transition-all cursor-pointer flex items-center justify-center"
           >
             Delete
           </button>

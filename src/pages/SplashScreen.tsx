@@ -59,9 +59,9 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
   return (
     <div
       onClick={handleSkip}
-      className="miu fixed inset-0 z-50 flex items-center justify-center bg-[#F7F4EF] dark:bg-[#111214] text-[#1C1B1F] dark:text-[#F5F5F5] select-none cursor-pointer transition-colors duration-200"
+      className="miu fixed inset-0 z-50 flex items-center justify-center bg-[#FAF9F7] dark:bg-[#343541] text-[#171717] dark:text-[#ECECF1] select-none cursor-pointer transition-colors duration-200"
     >
-      <div className="relative w-full max-w-[375px] h-full max-h-[812px] bg-[#F7F4EF] dark:bg-[#111214] overflow-hidden flex flex-col justify-between p-6">
+      <div className="relative w-full max-w-[375px] h-full max-h-[812px] bg-[#FAF9F7] dark:bg-[#343541] overflow-hidden flex flex-col justify-between p-6">
         {/* Top subtle theme toggle button */}
         <div className="w-full flex justify-end pt-2 z-20">
           <button
@@ -69,7 +69,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
               e.stopPropagation();
               setThemeMode(isDark ? 'light' : 'dark');
             }}
-            className="p-2 rounded-full text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-100 transition-colors cursor-pointer"
+            className="p-2 rounded-full text-neutral-500 hover:text-neutral-800 dark:text-[#8E8EA0] dark:hover:text-[#ECECF1] transition-colors cursor-pointer"
             aria-label="Toggle theme"
           >
             {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
@@ -78,18 +78,18 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
 
         {/* Logo Centering Wrapper */}
         <div className="absolute inset-0 flex items-center justify-center pb-[30px] pointer-events-none">
-          <h1 className="text-[58px] font-bold tracking-[-2.5px] leading-none select-none text-[#1C1B1F] dark:text-[#F5F5F5]">
-            miu<span className="text-[#A99BCB] dark:text-[#B6A4DC]">.</span>
+          <h1 className="text-[58px] font-bold tracking-[-2.5px] leading-none select-none text-[#171717] dark:text-[#ECECF1]">
+            miu<span className="text-[#10A37F] dark:text-[#36C9A7]">.</span>
           </h1>
         </div>
 
         {/* Tagline Text */}
-        <p className="absolute left-0 right-0 bottom-[112px] text-center text-[13px] text-[#8C867E] dark:text-[#999999]">
+        <p className="absolute left-0 right-0 bottom-[112px] text-center text-[13px] text-[#8E8EA0] dark:text-[#C5C5D2]">
           AI Assistant & Workspace
         </p>
 
         {/* Home Indicator Bar */}
-        <div className="absolute bottom-[9px] left-1/2 -translate-x-1/2 w-[134px] h-[5px] rounded-full bg-[#1C1B1F] dark:bg-[#F5F5F5]/40" />
+        <div className="absolute bottom-[9px] left-1/2 -translate-x-1/2 w-[134px] h-[5px] rounded-full bg-[#171717] dark:bg-[#ECECF1]/40" />
       </div>
     </div>
   );

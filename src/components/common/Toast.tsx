@@ -25,7 +25,7 @@ export const Toast: React.FC<ToastProps> = ({
 
   return (
     <div className="fixed top-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none animate-slide-up">
-      <div className="bg-[#202124] text-white dark:bg-[#F5F5F5] dark:text-[#171717] px-4 py-2 rounded-full text-xs font-medium shadow-lg flex items-center gap-2">
+      <div className="bg-[#202123] text-[#ECECF1] border border-[#3E3F4B] px-4 py-2 rounded-full text-xs font-medium shadow-lg flex items-center gap-2">
         <span>{message}</span>
       </div>
     </div>

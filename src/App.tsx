@@ -12,16 +12,16 @@ import { ProfilePage } from './pages/ProfilePage';
 
 const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
-    <div className="h-full h-[100dvh] max-h-[100dvh] w-full overflow-hidden flex flex-col bg-[#F7F4EF] dark:bg-[#111214] text-[#1C1B1F] dark:text-[#F5F5F5] transition-colors duration-200">
+    <div className="h-full h-[100dvh] max-h-[100dvh] w-full overflow-hidden flex flex-col bg-[#FAF9F7] dark:bg-[#343541] text-[#171717] dark:text-[#ECECF1] transition-colors duration-200">
       {children}
     </div>
   );
 };
 
 const AuthLoadingScreen: React.FC = () => (
-  <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#F7F4EF] dark:bg-[#111214] text-[#1C1B1F] dark:text-[#F5F5F5] select-none transition-colors duration-200">
+  <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#FAF9F7] dark:bg-[#343541] text-[#171717] dark:text-[#ECECF1] select-none transition-colors duration-200">
     <h1 className="text-[48px] font-bold tracking-[-2px] leading-none animate-pulse">
-      miu<span className="text-[#A99BCB] dark:text-[#B6A4DC]">.</span>
+      miu<span className="text-[#10A37F] dark:text-[#36C9A7]">.</span>
     </h1>
   </div>
 );

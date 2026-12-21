@@ -106,7 +106,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
       className={`shrink-0 w-full px-3.5 py-2.5 flex items-center justify-between select-none z-50 cursor-default transition-colors duration-300 border-b ${
         isMonthsaryTheme
           ? 'bg-[#170308]/92 backdrop-blur-md border-[#3F0E19]'
-          : 'bg-[#000000] border-[#1A1A1A]'
+          : 'bg-[#202123] border-[#3E3F4B]'
       }`}
     >
       {/* Left: Discreet exit back button & Partner Info */}
@@ -117,7 +117,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           aria-label="Return to AI Chatbot"
           title="Return to AI Chatbot (Esc)"
           className={`hover:opacity-80 active:scale-95 transition-all cursor-pointer -ml-1 p-1 rounded-full ${
-            isMonthsaryTheme ? 'text-[#FCECEF] hover:bg-[#330913]' : 'text-white'
+            isMonthsaryTheme ? 'text-[#FCECEF] hover:bg-[#330913]' : 'text-[#ECECF1] hover:bg-[#343541]'
           }`}
         >
           <ArrowLeft className="w-5.5 h-5.5 stroke-[2]" />
@@ -134,7 +134,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           <div className="relative group shrink-0">
             <div
               className={`w-[40px] h-[40px] rounded-full overflow-hidden border-2 transition-colors ${
-                isMonthsaryTheme ? 'border-[#9E324B]' : 'border-neutral-800 border'
+                isMonthsaryTheme ? 'border-[#9E324B]' : 'border-[#3E3F4B] border'
               }`}
             >
               <img
@@ -153,8 +153,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
             )}
             {sharePresence && partner.status === 'online' && (
               <span
-                className={`absolute bottom-0 right-0 w-3 h-3 bg-[#35B779] rounded-full ring-2 ${
-                  isMonthsaryTheme ? 'ring-[#170308]' : 'ring-black'
+                className={`absolute bottom-0 right-0 w-3 h-3 bg-[#21A366] rounded-full ring-2 ${
+                  isMonthsaryTheme ? 'ring-[#170308]' : 'ring-[#202123]'
                 }`}
                 title="Online"
               />
@@ -166,7 +166,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
             <div className="flex items-center gap-1.5 min-w-0">
               <h2
                 className={`text-[15.5px] font-semibold truncate leading-tight tracking-tight ${
-                  isMonthsaryTheme ? 'text-[#FFF1F3]' : 'text-white'
+                  isMonthsaryTheme ? 'text-[#FFF1F3]' : 'text-[#ECECF1]'
                 }`}
               >
                 {partner.name}
@@ -184,7 +184,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
             <div className="flex items-center gap-1.5 mt-0.5">
               <p
                 className={`text-[12px] leading-tight truncate font-normal ${
-                  isMonthsaryTheme ? 'text-[#C98C9B]' : 'text-[#737373]'
+                  isMonthsaryTheme ? 'text-[#C98C9B]' : 'text-[#8E8EA0]'
                 }`}
               >
                 {getStatusText()}
@@ -192,7 +192,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               {onOpenSharedMedia && (
                 <Images
                   className={`w-3 h-3 shrink-0 opacity-65 ${
-                    isMonthsaryTheme ? 'text-[#D696A6]' : 'text-[#737373]'
+                    isMonthsaryTheme ? 'text-[#D696A6]' : 'text-[#8E8EA0]'
                   }`}
                 />
               )}
@@ -202,7 +202,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
       </div>
 
       {/* Right: Privacy Shield & Menu */}
-      <div className={`relative flex items-center gap-1 ${isMonthsaryTheme ? 'text-[#FCECEF]' : 'text-white'}`}>
+      <div className={`relative flex items-center gap-1 ${isMonthsaryTheme ? 'text-[#FCECEF]' : 'text-[#ECECF1]'}`}>
         {/* Quick Privacy Settings Pill Button */}
         {onOpenPrivacySettings && (
           <button
@@ -212,7 +212,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
             className={`p-1.5 rounded-full active:scale-95 transition-all cursor-pointer ${
               isMonthsaryTheme
                 ? 'text-[#D696A6] hover:text-[#FFF1F3] hover:bg-[#330913]'
-                : 'text-neutral-400 hover:text-[#B6A4DC] hover:bg-[#1A1A1A]'
+                : 'text-[#8E8EA0] hover:text-[#36C9A7] hover:bg-[#343541]'
             }`}
             aria-label="Privacy settings"
           >
@@ -225,7 +225,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           onClick={() => setShowMenu(!showMenu)}
           aria-label="Menu"
           className={`p-1.5 rounded-full active:scale-95 transition-all cursor-pointer ${
-            isMonthsaryTheme ? 'text-[#FCECEF] hover:bg-[#330913]' : 'text-white hover:bg-[#1A1A1A]'
+            isMonthsaryTheme ? 'text-[#FCECEF] hover:bg-[#330913]' : 'text-[#ECECF1] hover:bg-[#343541]'
           }`}
           title="Menu options"
         >
@@ -242,7 +242,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               className={`absolute right-0 top-11 w-56 rounded-2xl shadow-2xl py-2 z-50 animate-slide-up text-sm font-medium border ${
                 isMonthsaryTheme
                   ? 'bg-[#21050C] border-[#541625] text-[#FBECEF]'
-                  : 'bg-[#1A1A1A] border-[#2E2E2E] text-neutral-200'
+                  : 'bg-[#202123] border-[#3E3F4B] text-[#ECECF1]'
               }`}
             >
               {isMonthsaryTheme && (
@@ -262,10 +262,10 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   if (onExit) onExit();
                 }}
                 className={`w-full flex items-center gap-3 px-4 py-2.5 transition-colors text-left cursor-pointer ${
-                  isMonthsaryTheme ? 'text-[#FBECEF] hover:bg-[#330913]' : 'text-neutral-200 hover:bg-[#262626]'
+                  isMonthsaryTheme ? 'text-[#FBECEF] hover:bg-[#330913]' : 'text-[#ECECF1] hover:bg-[#343541]'
                 }`}
               >
-                <LogOut className={`w-4 h-4 ${isMonthsaryTheme ? 'text-[#E57391]' : 'text-[#B6A4DC]'}`} />
+                <LogOut className={`w-4 h-4 ${isMonthsaryTheme ? 'text-[#E57391]' : 'text-[#36C9A7]'}`} />
                 <span>Return to AI Chatbot (Esc)</span>
               </button>
 
@@ -277,10 +277,10 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                     onOpenPrivacySettings();
                   }}
                   className={`w-full flex items-center gap-3 px-4 py-2.5 transition-colors text-left cursor-pointer ${
-                    isMonthsaryTheme ? 'text-[#FBECEF] hover:bg-[#330913]' : 'text-neutral-200 hover:bg-[#262626]'
+                    isMonthsaryTheme ? 'text-[#FBECEF] hover:bg-[#330913]' : 'text-[#ECECF1] hover:bg-[#343541]'
                   }`}
                 >
-                  <Shield className={`w-4 h-4 ${isMonthsaryTheme ? 'text-[#F2B6C4]' : 'text-emerald-400'}`} />
+                  <Shield className={`w-4 h-4 ${isMonthsaryTheme ? 'text-[#F2B6C4]' : 'text-[#21A366]'}`} />
                   <span>Privacy & Lock Settings</span>
                 </button>
               )}
@@ -291,14 +291,14 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   setThemeMode(isDark ? 'light' : 'dark');
                 }}
                 className={`w-full flex items-center gap-3 px-4 py-2.5 transition-colors text-left cursor-pointer ${
-                  isMonthsaryTheme ? 'text-[#FBECEF] hover:bg-[#330913]' : 'text-neutral-200 hover:bg-[#262626]'
+                  isMonthsaryTheme ? 'text-[#FBECEF] hover:bg-[#330913]' : 'text-[#ECECF1] hover:bg-[#343541]'
                 }`}
               >
-                {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-purple-400" />}
+                {isDark ? <Sun className="w-4 h-4 text-[#EBA13A]" /> : <Moon className="w-4 h-4 text-[#36C9A7]" />}
                 <span>{isDark ? 'Switch to Light' : 'Switch to Dark'}</span>
               </button>
 
-              <div className={`my-1.5 border-t ${isMonthsaryTheme ? 'border-[#44111E]' : 'border-[#2E2E2E]'}`} />
+              <div className={`my-1.5 border-t ${isMonthsaryTheme ? 'border-[#44111E]' : 'border-[#3E3F4B]'}`} />
 
               <button
                 onClick={() => {
@@ -310,7 +310,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                 className={`w-full flex items-center gap-3 px-4 py-2.5 transition-colors text-left cursor-pointer ${
                   isMonthsaryTheme
                     ? 'text-[#F38BA3] hover:bg-[#3A0B16]'
-                    : 'text-red-400 hover:bg-red-950/30'
+                    : 'text-[#D93A49] hover:bg-[#D93A49]/10'
                 }`}
               >
                 <Trash2 className="w-4 h-4" />

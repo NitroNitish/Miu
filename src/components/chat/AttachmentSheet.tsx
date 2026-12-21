@@ -129,9 +129,9 @@ export const AttachmentSheet: React.FC<AttachmentSheetProps> = ({
           }}
           className="flex flex-col items-center gap-1.5 p-2 rounded-2xl hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer group"
         >
-          <div className="w-12 h-12 rounded-2xl bg-[#A99BCB]/15 dark:bg-[#B6A4DC]/15 border border-[#A99BCB]/40 dark:border-[#B6A4DC]/40 flex items-center justify-center text-[#A99BCB] dark:text-[#B6A4DC] group-hover:scale-105 transition-transform relative">
+          <div className="w-12 h-12 rounded-2xl bg-[#10A37F]/15 border border-[#36C9A7]/40 flex items-center justify-center text-[#36C9A7] group-hover:scale-105 transition-transform relative">
             <Eye className="w-5 h-5 stroke-[1.8]" />
-            <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-[#A99BCB] dark:bg-[#B6A4DC] text-white dark:text-[#111214] text-[8px] font-bold flex items-center justify-center">
+            <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-[#10A37F] text-white text-[8px] font-bold flex items-center justify-center">
               1
             </span>
           </div>

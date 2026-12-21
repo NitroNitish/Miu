@@ -53,14 +53,14 @@ export const CallModal: React.FC = () => {
           </div>
         </div>
       ) : (
-        <div className="absolute inset-0 bg-[#111214] flex flex-col items-center justify-center p-6 text-center">
+        <div className="absolute inset-0 bg-[#343541] flex flex-col items-center justify-center p-6 text-center">
           <div className="relative mb-6">
-            <div className="absolute inset-0 rounded-full bg-[#A99BCB]/20 animate-ping" />
+            <div className="absolute inset-0 rounded-full bg-[#36C9A7]/20 animate-ping" />
             <Avatar src={partner.avatar} name={partner.name} size="xl" />
           </div>
-          <h3 className="text-xl font-bold mb-1">{partner.name}</h3>
-          <p className="text-xs text-neutral-400 mb-2">Encrypted Voice Call</p>
-          <div className="flex items-center gap-1.5 text-xs text-[#35B779] bg-[#35B779]/10 px-3 py-1 rounded-full border border-[#35B779]/20">
+          <h3 className="text-xl font-bold mb-1 text-[#ECECF1]">{partner.name}</h3>
+          <p className="text-xs text-[#C5C5D2] mb-2">Encrypted Voice Call</p>
+          <div className="flex items-center gap-1.5 text-xs text-[#21A366] bg-[#21A366]/10 px-3 py-1 rounded-full border border-[#21A366]/25">
             <Shield className="w-3.5 h-3.5" />
             <span>End-to-end encrypted</span>
           </div>

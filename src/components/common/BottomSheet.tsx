@@ -36,16 +36,16 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
 
       {/* Sheet Content */}
       <div
-        className="relative z-10 w-full max-w-lg mx-auto bg-[#FFFFFF] dark:bg-[#191A1D] border-t border-[#EEEEEC] dark:border-[#303136] rounded-t-3xl shadow-2xl p-4 safe-pb animate-slide-up"
+        className="relative z-10 w-full max-w-lg mx-auto bg-[#FFFFFF] dark:bg-[#444654] border-t border-[#EEEEEC] dark:border-[#3E3F4B] rounded-t-3xl shadow-2xl p-4 safe-pb animate-slide-up"
       >
         {/* Grab Handle */}
         <div className="flex justify-center pt-1 pb-3">
-          <div className="w-10 h-1 bg-neutral-300 dark:bg-neutral-600 rounded-full cursor-grab" />
+          <div className="w-10 h-1 bg-neutral-300 dark:bg-[#8E8EA0]/50 rounded-full cursor-grab" />
         </div>
 
         {title && (
-          <div className="text-center pb-3 border-b border-[#EEEEEC] dark:border-[#303136] mb-3">
-            <h3 className="text-sm font-semibold text-[#171717] dark:text-[#F5F5F5]">
+          <div className="text-center pb-3 border-b border-[#EEEEEC] dark:border-[#3E3F4B] mb-3">
+            <h3 className="text-sm font-semibold text-[#171717] dark:text-[#ECECF1]">
               {title}
             </h3>
           </div>

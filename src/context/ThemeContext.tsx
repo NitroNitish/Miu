@@ -9,18 +9,20 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
+const THEME_STORAGE_KEY = 'miu_theme_mode_v2';
+
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [themeMode, setThemeModeState] = useState<ThemeMode>(() => {
-    const saved = localStorage.getItem('miu_theme_mode') as ThemeMode;
-    return saved || 'system';
+    const saved = localStorage.getItem(THEME_STORAGE_KEY) as ThemeMode;
+    return saved || 'dark';
   });
 
   const [isDark, setIsDark] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    const saved = localStorage.getItem('miu_theme_mode') as ThemeMode;
-    if (saved === 'dark') return true;
+    if (typeof window === 'undefined') return true;
+    const saved = localStorage.getItem(THEME_STORAGE_KEY) as ThemeMode;
     if (saved === 'light') return false;
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (saved === 'system') return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    return true;
   });
 
   useEffect(() => {
@@ -28,7 +30,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
     const updateTheme = () => {
-      let activeIsDark = false;
+      let activeIsDark = true;
       if (themeMode === 'dark') {
         activeIsDark = true;
       } else if (themeMode === 'light') {
@@ -40,13 +42,15 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       setIsDark(activeIsDark);
       if (activeIsDark) {
         root.classList.add('dark');
+        root.classList.remove('light');
       } else {
         root.classList.remove('dark');
+        root.classList.add('light');
       }
     };
 
     updateTheme();
-    localStorage.setItem('miu_theme_mode', themeMode);
+    localStorage.setItem(THEME_STORAGE_KEY, themeMode);
 
     const listener = () => {
       if (themeMode === 'system') {
