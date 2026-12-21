@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-route
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ChatProvider } from './context/ChatContext';
+import { CallProvider } from './context/CallContext';
 
 import { SplashScreen } from './pages/SplashScreen';
 import { AuthPage } from './pages/AuthPage';
@@ -73,54 +74,56 @@ export function App() {
     <ThemeProvider>
       <AuthProvider>
         <ChatProvider>
-          <BrowserRouter>
-            <AppLayout>
-              <Routes>
-                {/* Root: Auth page first on unknown browsers, Miu chatbot directly on known browsers */}
-                <Route path="/" element={<RootRedirect />} />
-                <Route path="/splash" element={<SplashScreen />} />
-                <Route
-                  path="/login"
-                  element={
-                    <PublicAuthRoute>
-                      <AuthPage />
-                    </PublicAuthRoute>
-                  }
-                />
-                <Route path="/auth" element={<Navigate to="/login" replace />} />
-                <Route path="/join" element={<JoinPage />} />
-                <Route path="/join/:token" element={<JoinPage />} />
-                <Route path="/invite" element={<JoinPage />} />
-                <Route path="/invite/:token" element={<JoinPage />} />
+          <CallProvider>
+            <BrowserRouter>
+              <AppLayout>
+                <Routes>
+                  {/* Root: Auth page first on unknown browsers, Miu chatbot directly on known browsers */}
+                  <Route path="/" element={<RootRedirect />} />
+                  <Route path="/splash" element={<SplashScreen />} />
+                  <Route
+                    path="/login"
+                    element={
+                      <PublicAuthRoute>
+                        <AuthPage />
+                      </PublicAuthRoute>
+                    }
+                  />
+                  <Route path="/auth" element={<Navigate to="/login" replace />} />
+                  <Route path="/join" element={<JoinPage />} />
+                  <Route path="/join/:token" element={<JoinPage />} />
+                  <Route path="/invite" element={<JoinPage />} />
+                  <Route path="/invite/:token" element={<JoinPage />} />
 
-                {/* Primary AI Chatbot & Magic Layer Screen (Protected) */}
-                <Route
-                  path="/chat"
-                  element={
-                    <ProtectedRoute>
-                      <ChatPage />
-                    </ProtectedRoute>
-                  }
-                />
+                  {/* Primary AI Chatbot & Magic Layer Screen (Protected) */}
+                  <Route
+                    path="/chat"
+                    element={
+                      <ProtectedRoute>
+                        <ChatPage />
+                      </ProtectedRoute>
+                    }
+                  />
 
-                {/* Prevent exposing inbox/contacts in normal interface */}
-                <Route path="/chats" element={<Navigate to="/chat" replace />} />
+                  {/* Prevent exposing inbox/contacts in normal interface */}
+                  <Route path="/chats" element={<Navigate to="/chat" replace />} />
 
-                {/* Profile & Settings (Protected) */}
-                <Route
-                  path="/profile"
-                  element={
-                    <ProtectedRoute>
-                      <ProfilePage />
-                    </ProtectedRoute>
-                  }
-                />
+                  {/* Profile & Settings (Protected) */}
+                  <Route
+                    path="/profile"
+                    element={
+                      <ProtectedRoute>
+                        <ProfilePage />
+                      </ProtectedRoute>
+                    }
+                  />
 
-                {/* Fallback */}
-                <Route path="*" element={<RootRedirect />} />
-              </Routes>
-            </AppLayout>
-          </BrowserRouter>
+                  {/* Fallback */}
+                  <Route path="*" element={<RootRedirect />} />
+                </Routes>
+              </AppLayout>
+            </BrowserRouter>
+          </CallProvider>
         </ChatProvider>
       </AuthProvider>
     </ThemeProvider>

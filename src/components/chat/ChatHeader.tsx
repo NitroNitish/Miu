@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { ArrowLeft, Menu, Trash2, Sun, Moon, Shield, LogOut, Heart, Images } from 'lucide-react';
+import { ArrowLeft, Menu, Trash2, Sun, Moon, Shield, LogOut, Heart, Images, Phone, Video } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useChat } from '../../context/ChatContext';
+import { useCall } from '../../context/CallContext';
 import { useTheme } from '../../context/ThemeContext';
 
 interface ChatHeaderProps {
@@ -26,6 +27,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 }) => {
   const navigate = useNavigate();
   const { partner, clearChat } = useChat();
+  const { initiateCall, callStatus } = useCall();
   const { isDark, setThemeMode } = useTheme();
   const [showMenu, setShowMenu] = useState(false);
   const lastTapRef = useRef<number>(0);
@@ -201,8 +203,40 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
         </button>
       </div>
 
-      {/* Right: Privacy Shield & Menu */}
-      <div className={`relative flex items-center gap-1 ${isMonthsaryTheme ? 'text-[#FCECEF]' : 'text-white'}`}>
+      {/* Right: Audio Call, Video Call, Privacy Shield & Menu */}
+      <div className={`relative flex items-center gap-0.5 sm:gap-1 ${isMonthsaryTheme ? 'text-[#FCECEF]' : 'text-white'}`}>
+        {/* Voice Call Button */}
+        <button
+          type="button"
+          onClick={() => void initiateCall('audio')}
+          disabled={callStatus !== 'idle'}
+          title="Voice call"
+          aria-label="Start audio call"
+          className={`p-1.5 rounded-full active:scale-95 transition-all cursor-pointer disabled:opacity-40 ${
+            isMonthsaryTheme
+              ? 'text-[#E8A6B6] hover:text-[#FFF1F3] hover:bg-[#330913]'
+              : 'text-neutral-300 hover:text-white hover:bg-[#1A1A1A]'
+          }`}
+        >
+          <Phone className="w-[18px] h-[18px] stroke-[1.9]" />
+        </button>
+
+        {/* Video Call Button */}
+        <button
+          type="button"
+          onClick={() => void initiateCall('video')}
+          disabled={callStatus !== 'idle'}
+          title="Video call"
+          aria-label="Start video call"
+          className={`p-1.5 rounded-full active:scale-95 transition-all cursor-pointer disabled:opacity-40 ${
+            isMonthsaryTheme
+              ? 'text-[#E8A6B6] hover:text-[#FFF1F3] hover:bg-[#330913]'
+              : 'text-neutral-300 hover:text-white hover:bg-[#1A1A1A]'
+          }`}
+        >
+          <Video className="w-[19px] h-[19px] stroke-[1.9]" />
+        </button>
+
         {/* Quick Privacy Settings Pill Button */}
         {onOpenPrivacySettings && (
           <button

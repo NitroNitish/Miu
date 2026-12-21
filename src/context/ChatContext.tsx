@@ -47,6 +47,8 @@ interface ChatContextType {
   sendQuickInteraction: (type: 'nudge' | 'pulse' | 'music' | 'weather', data?: Record<string, string>) => void;
   startCall: (type: 'audio' | 'video') => void;
   endCall: () => void;
+  registerCallSignalListener: (listener: ((raw: unknown) => void) | null) => void;
+  sendCallInviteSignal: (payload: unknown) => Promise<boolean>;
   triggerPartnerResponse: (triggerText?: string) => void;
   activeViewOnceMedia: { messageId: string; url: string; viewLimit?: number; viewCount?: number } | null;
   setActiveViewOnceMedia: (media: { messageId: string; url: string; viewLimit?: number; viewCount?: number } | null) => void;
@@ -107,6 +109,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isOpeningSurprise, setIsOpeningSurprise] = useState<boolean>(false);
 
   const presenceChannelRef = useRef<RealtimeChannel | null>(null);
+  const callSignalListenerRef = useRef<((raw: unknown) => void) | null>(null);
   const messageChannelRef = useRef<RealtimeChannel | null>(null);
   const themeChannelRef = useRef<RealtimeChannel | null>(null);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -617,6 +620,9 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
             prev.map((m) => (m.sender === 'user' ? { ...m, status: 'seen' } : m))
           );
         }
+      })
+      .on('broadcast', { event: 'call_invite_signal' }, ({ payload }) => {
+        callSignalListenerRef.current?.(payload);
       })
       .on('broadcast', { event: 'theme_sync' }, (payload) => {
         if (payload.payload?.conversationId !== conversationId) return;
@@ -1366,6 +1372,25 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setCallState({ isInCall: false, type: null });
   };
 
+  const registerCallSignalListener = useCallback((listener: ((raw: unknown) => void) | null) => {
+    callSignalListenerRef.current = listener;
+  }, []);
+
+  const sendCallInviteSignal = useCallback(async (payload: unknown): Promise<boolean> => {
+    if (!presenceChannelRef.current) return false;
+    try {
+      await presenceChannelRef.current.send({
+        type: 'broadcast',
+        event: 'call_invite_signal',
+        payload,
+      });
+      return true;
+    } catch (err) {
+      console.error('Failed to broadcast call invite signal:', err);
+      return false;
+    }
+  }, []);
+
   const triggerPartnerResponse = (triggerText?: string) => {
     setIsPartnerTyping(true);
     setTimeout(() => {
@@ -1563,6 +1588,8 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
         sendQuickInteraction,
         startCall,
         endCall,
+        registerCallSignalListener,
+        sendCallInviteSignal,
         triggerPartnerResponse,
         activeViewOnceMedia,
         setActiveViewOnceMedia,

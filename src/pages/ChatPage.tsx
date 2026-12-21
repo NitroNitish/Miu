@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChatHeader } from '../components/chat/ChatHeader';
 import { MessageBubble } from '../components/chat/MessageBubble';
@@ -7,7 +7,6 @@ import { TypingIndicator } from '../components/chat/TypingIndicator';
 import { AiChatbot } from '../components/chat/AiChatbot';
 import { MagicLockModal } from '../components/chat/MagicLockModal';
 import { MagicPrivacySettingsModal } from '../components/chat/MagicPrivacySettingsModal';
-import { CallModal } from '../components/chat/CallModal';
 import { ViewOnceModal } from '../components/chat/ViewOnceModal';
 import { MediaViewer } from '../components/chat/MediaViewer';
 import { SharedMediaGalleryModal } from '../components/chat/SharedMediaGalleryModal';
@@ -15,7 +14,10 @@ import { MonthsarySurpriseModal } from '../components/chat/MonthsarySurpriseModa
 import { Toast } from '../components/common/Toast';
 import { Modal } from '../components/common/Modal';
 import { useChat } from '../context/ChatContext';
+import { useCall } from '../context/CallContext';
 import { useAuth } from '../context/AuthContext';
+
+const LazyCallModal = React.lazy(() => import('../components/chat/CallModal'));
 import { Message, MediaItem } from '../types';
 import { ArrowDown, Check, CheckCheck, Sparkles, Shield, Heart } from 'lucide-react';
 import { askGemini, ChatHistoryItem } from '../lib/gemini';
@@ -52,6 +54,7 @@ export const ChatPage: React.FC = () => {
     dismissMonthsarySurprise,
     checkAndExpireThemeIfDue,
   } = useChat();
+  const { callStatus } = useCall();
 
   const isMonthsaryTheme = activeChatTheme === 'monthsary_rose';
 
@@ -157,6 +160,9 @@ export const ChatPage: React.FC = () => {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        if (callStatus !== 'idle') {
+          return;
+        }
         if (document.querySelector('[data-media-viewer-open="true"]')) {
           return;
         }
@@ -173,7 +179,7 @@ export const ChatPage: React.FC = () => {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isMagicLayerOpen, isLockModalOpen, isPrivacyModalOpen, isGalleryOpen, handleExitMagicLayer]);
+  }, [isMagicLayerOpen, isLockModalOpen, isPrivacyModalOpen, isGalleryOpen, callStatus, handleExitMagicLayer]);
 
   // 3. BACKGROUND & APP SWITCHER PRIVACY:
   // Blur or hide private content immediately when the app goes into background or app switcher
@@ -707,6 +713,11 @@ export const ChatPage: React.FC = () => {
           onSuccess={handleLockSuccess}
           onCancel={handleLockCancel}
         />
+        {!privacySettings.lockEnabled && callStatus !== 'idle' && (
+          <Suspense fallback={null}>
+            <LazyCallModal isMonthsaryTheme={isMonthsaryTheme} />
+          </Suspense>
+        )}
       </>
     );
   }
@@ -1069,7 +1080,11 @@ export const ChatPage: React.FC = () => {
         />
 
         {/* Modals */}
-        <CallModal />
+        {callStatus !== 'idle' && (
+          <Suspense fallback={null}>
+            <LazyCallModal isMonthsaryTheme={isMonthsaryTheme} />
+          </Suspense>
+        )}
         <ViewOnceModal />
         <SharedMediaGalleryModal
           isOpen={isGalleryOpen}
